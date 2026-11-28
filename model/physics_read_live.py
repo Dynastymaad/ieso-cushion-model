@@ -173,7 +173,11 @@ def annotate(x):
     """card, tier, action and the soft-system flag for one hour row (in place)."""
     sc, pts, thin = card_points(x['inputs']); t, side, act = tier_of(sc, x['read'])
     i = x['inputs']; soft = bool(side > 0 and t in ('A', 'B') and i.get('pub_sp') is not None and i['pub_sp'] > SOFT_SP and (i.get('wind_fc') or 0) > SOFT_W)
-    x.update(card=sc, card_pts=pts, thin=thin, tier=t, side=side, action=act, soft=soft)
+    # Nov 27 2026: evening longs (HE16-21) keep their tier but are labelled a spike bet. Backtest Jun 28 - Nov 27 2026 (East + Ottawa, A/B):
+    # 378 such hours won only 38% of the time but averaged +$6.2/MWh (+$34.9k at 15 MW): 7 days won $5k+ (+$66.8k), 3 lost $5k+ (-$19.4k).
+    # Half-sizing them cost $17.5k and did not change the worst days (those came from shorts on spike days), so this is a label, not a size cut.
+    spike = bool(side > 0 and t in ('A', 'B') and 16 <= int(x.get('he', 0)) <= 21)
+    x.update(card=sc, card_pts=pts, thin=thin, tier=t, side=side, action=act, soft=soft, spike=spike)
     return x
 
 def seed_log():
