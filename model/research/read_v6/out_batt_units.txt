@@ -1,0 +1,41 @@
+battery energy (MWh, 95th pct daily discharge) and power (MW):
+                            MW     MWh  hours
+unit                                         
+ARLEN BESS                29.0    21.0    0.7
+GOREWAY BESS              55.0   151.0    2.7
+HAGERSVILLE BESS         327.0  1409.0    4.3
+NAPANEE BESS             278.0   987.0    3.6
+ONEIDA ENERGY STORAGE    250.0  1040.0    4.2
+TILBURY BATTERY STORAGE   87.0   393.0    4.5
+VAUGHAN 1 BESS            27.0    19.0    0.7
+YORK BESS                132.0   400.0    3.0
+
+Battery era (Dec 15 2025 -> Dec 1 2026), evenings with any tight hour at the bid: 151 days, spike on 37%
+                                           spike_days  median_rd_max  spike_he
+state                                                                         
+batteries already drained by then                   1     159.501667      22.0
+batteries at full power at the worst hour          15     195.173333      19.0
+batteries had power/energy left                    40     149.739583      18.5
+
+Spike chance by how much battery energy covers the evening need (bid-time): cover = battery MWh / MWh of spare below 3,000
+        days  spike  eve_rd      need      mwh
+cov_b                                         
+<0.5x     58   0.41  -29.33  12858.53  4419.45
+0.5-1x    27   0.26  -15.32   5518.20  4400.70
+1-2x      25   0.44   21.01   3078.29  4419.45
+2-4x      11   0.55   16.19   1639.25  4419.45
+4x+       26   0.23   -4.67    344.51  4409.00
+
+Same evening need, before vs with ~1,000 MW of batteries: spike chance (days)
+                       before (to Dec 14 2025) with batteries
+need_b                                                       
+(0.0, 1000.0]                          60% (5)       22% (27)
+(1000.0, 3000.0]                      50% (10)       43% (23)
+(3000.0, 6000.0]                      57% (14)       41% (29)
+(6000.0, 1000000000.0]                46% (41)       39% (72)
+
+Morning-also-tight evenings in the battery era: battery MWh used in the morning (HE6-11) and evening spike chance
+            days  morning_batt_mwh  spike  eve_rd
+morn_tight                                       
+False         67             163.1    0.4    -5.4
+True          84             501.7    0.4   -14.3

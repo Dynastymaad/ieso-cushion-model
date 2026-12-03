@@ -1,0 +1,28 @@
+dev_ny 10767 h; corr with RT-DA -0.035
+                         mean        size      
+tight                   False True  False True 
+b                                              
+(-9000000000.0, -500.0]  14.1  -1.6   399   436
+(-500.0, -200.0]          5.3  -6.3  1411   882
+(-200.0, 200.0]           0.3  -8.7  3653  1349
+(200.0, 500.0]            0.3  -4.1  1620   432
+(500.0, 9000000000.0]    -2.5  -1.0   476   109
+dev_tot 2157 h; corr with RT-DA 0.07
+                         mean        size      
+tight                   False True  False True 
+b                                              
+(-9000000000.0, -500.0]   1.8  -7.9    82   166
+(-500.0, -200.0]          3.0  -7.2   201   202
+(-200.0, 200.0]          -0.6  -1.1   569   262
+(200.0, 500.0]            0.3   6.9   388    53
+(500.0, 9000000000.0]    -0.3  29.5   211    23
+v6 disagrees $5+                                 Jan-Jun: skips 1207 h, made $     -676, won 59%, avg win 40 / loss -58
+v6 disagrees $5+                                 Jul-Dec: skips  676 h, made $   68,390, won 64%, avg win 25 / loss -26
+import pull (NY $15+ below our DA) on longs      Jan-Jun: skips   42 h, made $  -17,841, won 33%, avg win 69 / loss -77
+import pull (NY $15+ below our DA) on longs      Jul-Dec: skips   56 h, made $  -15,512, won 23%, avg win 33 / loss -34
+expected net-load surprise against call 300+     Jan-Jun: skips  470 h, made $   21,692, won 53%, avg win 37 / loss -34
+expected net-load surprise against call 300+     Jul-Dec: skips  108 h, made $   -1,376, won 54%, avg win 16 / loss -21
+expected post-bid outages 300+ on shorts         Jan-Jun: skips 1139 h, made $  100,634, won 69%, avg win 35 / loss -57
+expected post-bid outages 300+ on shorts         Jul-Dec: skips 1212 h, made $  331,116, won 71%, avg win 38 / loss -29
+expected RT spare <1,500 on shorts               Jan-Jun: skips  148 h, made $   94,557, won 64%, avg win 116 / loss -89
+expected RT spare <1,500 on shorts               Jul-Dec: skips  174 h, made $  176,401, won 82%, avg win 95 / loss -56

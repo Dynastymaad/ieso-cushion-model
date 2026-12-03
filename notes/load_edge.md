@@ -1,23 +1,23 @@
 # Load forecasts at the DA bid deadline (D-1 08:00 MT)
 
-Sample 2025-05-03 → 2026-12-02. Actual = IESO Ontario Demand. `lf_adq2` = the demand forecast in IESO Adequacy2 issued D-1 before 09:00 EST — the number the DA clears on.
+Sample 2025-05-03 → 2026-12-03. Actual = IESO Ontario Demand. `lf_adq2` = the demand forecast in IESO Adequacy2 issued D-1 before 09:00 EST — the number the DA clears on.
 
 ## All available hours per source
 
         source  hours   MAE  bias(fc-act)
-       lf_adq2  13873 410.0         214.0
-    lf_dynasty  10466 365.0         -17.0
- lf_dynasty ml     81 516.0         474.0
-       lf_ieso  13643 449.0         185.0
-lf_meteologica   2088 227.0          76.0
-      lf_tesla  13872 350.0         -20.0
+       lf_adq2  13897 410.0         214.0
+    lf_dynasty  10490 365.0         -16.0
+ lf_dynasty ml     83 526.0         485.0
+       lf_ieso  13667 449.0         185.0
+lf_meteologica   2112 228.0          79.0
+      lf_tesla  13896 350.0         -20.0
 
 ## Common sample (hours where IESO, Adequacy2 and Tesla all exist)
 
   source  hours   MAE  bias
- lf_adq2  13642 412.0 218.0
- lf_ieso  13642 449.0 185.0
-lf_tesla  13642 351.0 -19.0
+ lf_adq2  13666 412.0 217.0
+ lf_ieso  13666 449.0 185.0
+lf_tesla  13666 350.0 -18.0
 
 ## Monthly MAE, common sample
 
@@ -42,21 +42,21 @@ month
 2026-09    347.0    334.0     371.0
 2026-10    274.0    268.0     267.0
 2026-11    281.0    281.0     295.0
-2026-12    218.0    218.0     467.0
+2026-12    211.0    211.0     295.0
 
 ## The edge: does a vendor disagreeing with IESO predict IESO's miss?
 
         source  hours  corr(src-IESO, act-IESO)  sign hit when |gap|>300  n |gap|>300  slope
-    lf_dynasty  10466                     0.513                    0.789         4718  0.643
- lf_dynasty ml     81                     0.457                    0.625           48  0.268
-       lf_ieso  13643                     0.101                    0.600         2803  0.141
-lf_meteologica   2088                     0.672                    0.885          610  0.809
-      lf_tesla  13872                     0.588                    0.809         7437  0.653
+    lf_dynasty  10490                     0.512                    0.789         4727  0.641
+ lf_dynasty ml     83                     0.445                    0.600           50  0.257
+       lf_ieso  13667                     0.101                    0.600         2803  0.141
+lf_meteologica   2112                     0.669                    0.886          615  0.805
+      lf_tesla  13896                     0.589                    0.809         7443  0.653
 
 ## Bias-corrected / blended (trailing 28-day bias per HE, lagged 2 days)
 
        source  hours   MAE  bias
-  lf_tesla_bc  13608 354.0  -1.0
-lf_dynasty_bc   9899 352.0  -6.0
-   lf_ieso_bc  13379 423.0 -26.0
-   lf_tes_dyn  10466 336.0 -20.0
+  lf_tesla_bc  13632 353.0  -1.0
+lf_dynasty_bc   9923 352.0  -6.0
+   lf_ieso_bc  13403 422.0 -26.0
+   lf_tes_dyn  10490 335.0 -19.0

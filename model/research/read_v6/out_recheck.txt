@@ -1,0 +1,18 @@
+1) current calls Oct 24 2025 - Dec 1 2026: $1,372,452
+OK   matches the reported $1,372,452
+2) import pull, plain-loop walk-forward: gain $+148,313 (rule on 398 days), last 60 days $-1,849
+OK   matches the reported +$148,313
+OK   matches the reported -$1,848 for the last 60 days
+3) all A/B calls Sep 8 2025 - Dec 1 2026: $1,660,310, hub-basis part $121,813
+OK   matches $1,660,310 / $121,813
+4) East RT-DA, 1,000+ MW added after the bid : mean +7.33, spikes >$50 16% (948 h)
+4) East RT-DA, 500-1,000                     : mean +5.45, spikes >$50 10% (1871 h)
+4) East RT-DA, within +/-100                 : mean -2.82, spikes >$50 4% (2669 h)
+4) East RT-DA, 500+ came back early          : mean -10.13, spikes >$50 7% (387 h)
+5) EAST: tight hours on the highest-risk fifth of days: RT-DA mean -15.4 (937 h) vs tight hours other days -1.7
+5) OTTAWA: tight hours on the highest-risk fifth of days: RT-DA mean -15.4 (937 h) vs tight hours other days -1.9
+6) as of 2026-03-01: past gain of "skip mild-evening longs (<=1,000 MWh)" $-11,410 | of "skip two-peak evening longs" $-137,534
+6) as of 2026-06-01: past gain of "skip mild-evening longs (<=1,000 MWh)" $-8,561 | of "skip two-peak evening longs" $-156,224
+6) as of 2026-09-01: past gain of "skip mild-evening longs (<=1,000 MWh)" $-5,451 | of "skip two-peak evening longs" $-160,268
+6) as of 2026-11-01: past gain of "skip mild-evening longs (<=1,000 MWh)" $-4,494 | of "skip two-peak evening longs" $-150,086
+6) as of 2026-12-01: past gain of "skip mild-evening longs (<=1,000 MWh)" $-4,494 | of "skip two-peak evening longs" $-143,562

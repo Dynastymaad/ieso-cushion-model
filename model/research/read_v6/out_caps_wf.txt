@@ -1,0 +1,65 @@
+FIXED settings (shown for the trade-off; not a walk-forward):
+
+=== FULL (Oct 24 2025 - Dec 1) ===
+                                                                 rule    MWh   total  per_MWh  win_day  loss_day  ratio  worst  worst5  worst10 months_up
+                                                        current calls 167445 1372452     8.20     8093     -4757   1.70 -68602 -179885  -275162     15/15
+                                  A: cap 6 h per side per hub per day  94530  664190     7.03     4186     -2820   1.48 -48061 -118574  -175816     15/15
+                                  A: cap 8 h per side per hub per day 114915  831143     7.23     5238     -3410   1.54 -63719 -149238  -217115     15/15
+                                 A: cap 10 h per side per hub per day 130575  975790     7.47     6085     -3824   1.59 -68602 -166993  -240199     15/15
+                                 A: cap 12 h per side per hub per day 142605 1107231     7.76     6747     -4071   1.66 -68602 -170747  -247448     15/15
+                                 A: cap 16 h per side per hub per day 158550 1282828     8.09     7631     -4481   1.70 -68602 -177249  -262013     15/15
+  B: unit-risk days (IESO assumes 500+ MW back): shorts capped at 6 h 141750 1084380     7.65     6551     -3890   1.68 -68602 -169010  -232683     15/15
+ B: unit-risk days (IESO assumes 500+ MW back): shorts capped at 10 h 154080 1191976     7.74     7206     -4284   1.68 -68602 -171805  -251507     15/15
+ B: unit-risk days (IESO assumes 1000+ MW back): shorts capped at 6 h 157800 1258692     7.98     7449     -4329   1.72 -68602 -172749  -250994     15/15
+B: unit-risk days (IESO assumes 1000+ MW back): shorts capped at 10 h 162465 1292933     7.96     7729     -4498   1.72 -68602 -172749  -260243     15/15
+
+=== LAST 60 DAYS ===
+                                                                 rule   MWh  total  per_MWh  win_day  loss_day  ratio  worst  worst5  worst10 months_up
+                                                        current calls 21885  93466     4.27     3679     -2107   1.75 -11091  -28440   -39065       3/3
+                                  A: cap 6 h per side per hub per day 14520  54925     3.78     2218     -1504   1.47  -8510  -18133   -25804       3/3
+                                  A: cap 8 h per side per hub per day 17085  65161     3.81     2622     -1767   1.48 -10122  -21621   -30729       3/3
+                                 A: cap 10 h per side per hub per day 18825  72296     3.84     2974     -1852   1.61 -10509  -24303   -34081       3/3
+                                 A: cap 12 h per side per hub per day 19980  76941     3.85     3181     -1997   1.59 -10897  -26669   -36936       3/3
+                                 A: cap 16 h per side per hub per day 21495  87702     4.08     3526     -2103   1.68 -11091  -28362   -38987       3/3
+  B: unit-risk days (IESO assumes 500+ MW back): shorts capped at 6 h 20685  94533     4.57     3609     -1937   1.86 -11091  -26423   -35626       3/3
+ B: unit-risk days (IESO assumes 500+ MW back): shorts capped at 10 h 21510  94467     4.39     3658     -2025   1.81 -11091  -27496   -37274       3/3
+ B: unit-risk days (IESO assumes 1000+ MW back): shorts capped at 6 h 21630  92155     4.26     3643     -2103   1.73 -11091  -28440   -39065       3/3
+B: unit-risk days (IESO assumes 1000+ MW back): shorts capped at 10 h 21765  92782     4.26     3661     -2107   1.74 -11091  -28440   -39065       3/3
+
+=== LIVE (Nov 2 - Dec 1) ===
+                                                                 rule   MWh  total  per_MWh  win_day  loss_day  ratio  worst  worst5  worst10 months_up
+                                                        current calls 10965  40773     3.72     3685     -3293   1.12 -11091  -26400   -32933       2/2
+                                  A: cap 6 h per side per hub per day  7245  19882     2.74     2078     -2169   0.96  -8510  -17093   -21687       2/2
+                                  A: cap 8 h per side per hub per day  8550  24423     2.86     2526     -2609   0.97 -10122  -20185   -26093       2/2
+                                 A: cap 10 h per side per hub per day  9420  28912     3.07     2868     -2845   1.01 -10509  -22052   -28448       2/2
+                                 A: cap 12 h per side per hub per day 10050  31243     3.11     3102     -3080   1.01 -10897  -24271   -30804       2/2
+                                 A: cap 16 h per side per hub per day 10755  36565     3.40     3471     -3286   1.06 -11091  -26322   -32855       2/2
+  B: unit-risk days (IESO assumes 500+ MW back): shorts capped at 6 h 10065  41796     4.15     3541     -2902   1.22 -11091  -23674   -29016       2/2
+ B: unit-risk days (IESO assumes 500+ MW back): shorts capped at 10 h 10620  41761     3.93     3645     -3114   1.17 -11091  -24746   -31142       2/2
+ B: unit-risk days (IESO assumes 1000+ MW back): shorts capped at 6 h 10710  39462     3.68     3616     -3286   1.10 -11091  -26400   -32856       2/2
+B: unit-risk days (IESO assumes 1000+ MW back): shorts capped at 10 h 10845  40089     3.70     3651     -3293   1.11 -11091  -26400   -32933       2/2
+
+
+WALK-FORWARD (setting picked each morning from days <= D-2):
+
+=== FULL (Oct 24 2025 - Dec 1) ===
+                  rule    MWh   total  per_MWh  win_day  loss_day  ratio  worst  worst5  worst10 months_up
+         current calls 167445 1372452      8.2     8093     -4757    1.7 -68602 -179885  -275162     15/15
+A, chosen walk-forward 167445 1372452      8.2     8093     -4757    1.7 -68602 -179885  -275162     15/15
+B, chosen walk-forward 167445 1372452      8.2     8093     -4757    1.7 -68602 -179885  -275162     15/15
+
+=== LAST 60 DAYS ===
+                  rule   MWh  total  per_MWh  win_day  loss_day  ratio  worst  worst5  worst10 months_up
+         current calls 21885  93466     4.27     3679     -2107   1.75 -11091  -28440   -39065       3/3
+A, chosen walk-forward 21885  93466     4.27     3679     -2107   1.75 -11091  -28440   -39065       3/3
+B, chosen walk-forward 21885  93466     4.27     3679     -2107   1.75 -11091  -28440   -39065       3/3
+
+=== LIVE (Nov 2 - Dec 1) ===
+                  rule   MWh  total  per_MWh  win_day  loss_day  ratio  worst  worst5  worst10 months_up
+         current calls 10965  40773     3.72     3685     -3293   1.12 -11091  -26400   -32933       2/2
+A, chosen walk-forward 10965  40773     3.72     3685     -3293   1.12 -11091  -26400   -32933       2/2
+B, chosen walk-forward 10965  40773     3.72     3685     -3293   1.12 -11091  -26400   -32933       2/2
+
+A, chosen walk-forward: setting used, by month: {'2025-10': 'off', '2025-11': 'off', '2025-12': 'off', '2026-01': 'off', '2026-02': 'off', '2026-03': 'off', '2026-04': 'off', '2026-05': 'off', '2026-06': 'off', '2026-07': 'off', '2026-08': 'off', '2026-09': 'off', '2026-10': 'off', '2026-11': 'off', '2026-12': 'off'}
+
+B, chosen walk-forward: setting used, by month: {'2025-10': 'off', '2025-11': 'off', '2025-12': 'off', '2026-01': 'off', '2026-02': 'off', '2026-03': 'off', '2026-04': 'off', '2026-05': 'off', '2026-06': 'off', '2026-07': 'off', '2026-08': 'off', '2026-09': 'off', '2026-10': 'off', '2026-11': 'off', '2026-12': 'off'}

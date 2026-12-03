@@ -1,0 +1,22 @@
+same-hour link: corr(NY RT-DA, Ontario East RT-DA) = 0.178 | hours 10333
+                h  ont_rd  ont_exports_vs_usual
+b                                              
+(-999, -20]   945   -17.0                  23.9
+(-20, -5]    3015    -2.3                  66.4
+(-5, 5]      4212     0.1                 -17.2
+(5, 20]      1594     3.7                -143.3
+(20, 999]     566    33.5                -278.6
+
+ny_dart_m7: corr with Ontario RT-DA on D = -0.030; same-day NY RT-DA corr -0.019
+per                            Jan-Jun 26  Jul-Dec 26  Sep-Dec 25
+b                                                                
+NY RT ran BELOW its DA lately         3.5         2.6         2.8
+middle                                2.7        -0.6         1.1
+NY RT ran ABOVE its DA lately        -6.0        -2.3        -9.6
+
+ny_dart_m3: corr with Ontario RT-DA on D = -0.015; same-day NY RT-DA corr +0.013
+per                            Jan-Jun 26  Jul-Dec 26  Sep-Dec 25
+b                                                                
+NY RT ran BELOW its DA lately         3.0        -2.6         2.5
+middle                                1.1         0.2         0.7
+NY RT ran ABOVE its DA lately        -0.3        -1.8        -6.7

@@ -1,0 +1,21 @@
+period                                   rule  total   MWh  per_MWh  loss_day  ratio  worst5  worst10  skipped_h  skipped_pl skipped_lost
+   DEV                         none (current) 530363 67140     7.90     -4826   1.76 -112443  -176621          0           0             
+   DEV            V1 skip: mean disagrees $5+ 531039 49035    10.83     -3030   2.31  -61083   -97786       1207        -676          41%
+   DEV V2 skip: mean disagrees $5+ & tail>$30 571780 55740    10.26     -3315   2.22  -62016  -102587        760      -41417          41%
+   DEV     V2b skip: disagrees $5+ & tail>$50 542226 58515     9.27     -3834   2.01  -78132  -128232        575      -11863          41%
+   DEV           V3 half at $5+, skip at $15+ 536612 54218     9.90     -3518   2.12  -80683  -117710        516      -11821          42%
+   DEV      V4 skip: mean AND median disagree 546633 59055     9.26     -4359   1.83  -92804  -149922        539      -16270          53%
+   DEV          V5 skip: median disagrees $5+ 350069 52290     6.69     -4742   1.33 -106036  -163549        990      180295          57%
+   DEV    V6 skip: disagrees $5+, B tier only 525803 55515     9.47     -4142   1.82 -117256  -160927        775        4560          44%
+   DEV        V7 V1 + half size when tail>$80 473062 47250    10.01     -2722   2.33  -46326   -77809       1207        -676          41%
+  TEST                         none (current) 554904 58260     9.52     -2486   2.66  -48720   -71245          0           0             
+  TEST            V1 skip: mean disagrees $5+ 486514 48120    10.11     -1766   3.29  -30698   -48692        676       68390          36%
+  TEST V2 skip: mean disagrees $5+ & tail>$30 499899 51315     9.74     -1906   3.08  -31969   -50670        463       55005          36%
+  TEST     V2b skip: disagrees $5+ & tail>$50 510168 53910     9.46     -2012   3.00  -31336   -52375        290       44736          34%
+  TEST           V3 half at $5+, skip at $15+ 510133 51232     9.96     -1863   3.24  -31903   -50903        261       21151          37%
+  TEST      V4 skip: mean AND median disagree 551988 55530     9.94     -2347   2.74  -48798   -69205        182        2915          48%
+  TEST          V5 skip: median disagrees $5+ 510839 51705     9.88     -2397   2.52  -54281   -74378        437       44064          57%
+  TEST    V6 skip: disagrees $5+, B tier only 541766 53820    10.07     -2164   3.00  -40781   -61739        296       13138          36%
+  TEST        V7 V1 + half size when tail>$80 425897 47265     9.01     -1665   3.14  -29250   -46085        676       68390          36%
+
+Picked on DEV: V1 skip: mean disagrees $5+

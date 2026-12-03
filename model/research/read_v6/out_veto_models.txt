@@ -1,0 +1,17 @@
+period            model  total  loss_day  ratio  worst10  skipped_h  skipped_pl skipped_lost
+   DEV   none (current) 530363     -4826   1.76  -176621          0           0         nan%
+   DEV          G0_base 531039     -3030   2.31   -97786       1207        -676          41%
+   DEV        G1_clip80 514793     -3552   2.02  -126440        898       15571          46%
+   DEV   G2_physics_set 452738     -3854   1.70  -126894       1088       77625          40%
+   DEV G4_simpler_trees 465952     -4149   1.68  -135510        919       64411          42%
+   DEV G3_avg_gbm_ridge 494206     -4570   1.64  -159372        444       36157          42%
+   DEV       G5_avg_all 531970     -3800   1.86  -128911        924       -1606          42%
+  TEST   none (current) 554904     -2486   2.66   -71245          0           0         nan%
+  TEST          G0_base 486514     -1766   3.29   -48692        676       68390          36%
+  TEST        G1_clip80 477539     -1995   2.71   -52800        545       77365          39%
+  TEST   G2_physics_set 521512     -2271   2.73   -66537        571       33392          38%
+  TEST G4_simpler_trees 543660     -2293   2.72   -63984        517       11243          40%
+  TEST G3_avg_gbm_ridge 539419     -2224   2.97   -66744        222       15484          41%
+  TEST       G5_avg_all 520382     -2286   2.70   -65140        514       34521          37%
+
+Picked on DEV (P&L within 2% of current, then best worst-10): G0_base

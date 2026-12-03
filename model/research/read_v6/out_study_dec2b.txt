@@ -1,0 +1,44 @@
+(1) East RT-DA mean by NY minus our DA forecast
+per          Jan-Jun 26  Jul-Dec 26  Sep-Dec 25
+b                                              
+(-999, -25]       -54.9       -27.3       -14.7
+(-25, -15]         -0.2        -8.6       -10.8
+(-15, -5]           0.8        -3.1         0.4
+(-5, 5]             3.0         1.1        -1.1
+(5, 15]             2.8         0.2         0.9
+(15, 25]            5.8         2.6        -3.1
+(25, 999]          -5.2       -21.9        13.1
+actual exports minus 14-day median by bucket: {Interval(-999, -25, closed='right'): -860.0, Interval(-25, -15, closed='right'): -535.0, Interval(-15, -5, closed='right'): -269.0, Interval(-5, 5, closed='right'): -42.0, Interval(5, 15, closed='right'): 142.0, Interval(15, 25, closed='right'): 123.0, Interval(25, 999, closed='right'): 89.0}
+NY 10+ below -> short: {'Sep-Dec 25': 20158, 'Jan-Jun 26': 74048, 'Jul-Dec 26': 87346}
+NY 15+ below -> short: {'Sep-Dec 25': 24441, 'Jan-Jun 26': 59945, 'Jul-Dec 26': 73311}
+NY 20+ below -> short: {'Sep-Dec 25': 30478, 'Jan-Jun 26': 54528, 'Jul-Dec 26': 74623}
+NY 25+ below -> short: {'Sep-Dec 25': 22323, 'Jan-Jun 26': 52856, 'Jul-Dec 26': 51930}
+
+(2) storage max discharge vs evening spikes by month
+         storage_max  spike_rate
+m                               
+2025-05        251.0        0.12
+2025-06        251.0        0.22
+2025-07        232.0        0.18
+2025-08        253.0        0.12
+2025-09        352.0        0.10
+2025-10        407.0        0.19
+2025-11        339.0        0.19
+2025-12        414.0        0.15
+2026-01        336.0        0.15
+2026-02        431.0        0.13
+2026-03        612.0        0.11
+2026-04        617.0        0.04
+2026-05        695.0        0.15
+2026-06        876.0        0.12
+2026-07       1004.0        0.08
+2026-08       1026.0        0.10
+2026-09       1046.0        0.05
+2026-10       1078.0        0.14
+2026-11       1037.0        0.07
+2026-12        466.0        0.00
+
+(3) returns IESO assumes (300+ MW), East
+  nuc: 55 days, slipped (half+ added back) 42%; RT-DA mean +0.5
+  gas: 226 days, slipped (half+ added back) 44%; RT-DA mean -1.2
+  hyd: 153 days, slipped (half+ added back) 43%; RT-DA mean -1.3

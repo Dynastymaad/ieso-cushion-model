@@ -1,0 +1,52 @@
+
+=== FULL walk-forward period: 2025-10-24 .. 2026-12-01 ===
+                                     rule  days   total  win_day  loss_day  ratio  worst  worst5  worst10 months_up
+                            current calls   404 1372452     8093     -4757   1.70 -68602 -179885  -275162     15/15
+          with rules, expanding (primary)   404 1502610     8828     -5057   1.75 -68602 -179885  -275146     15/15
+with rules, trailing 120 days (secondary)   404 1485891     8853     -5027   1.76 -68602 -179885  -275146     15/15
+
+=== LAST 60 DAYS: 2026-10-03 .. 2026-12-01 ===
+                                     rule  days  total  win_day  loss_day  ratio  worst  worst5  worst10 months_up
+                            current calls    60  93466     3679     -2107   1.75 -11091  -28440   -39065       3/3
+          with rules, expanding (primary)    60  91618     4276     -2596   1.65 -10532  -35109   -49106       3/3
+with rules, trailing 120 days (secondary)    60  74890     4170     -2573   1.62 -12812  -36034   -50898       3/3
+
+=== LIVE period: 2026-11-02 .. 2026-12-01 ===
+                                     rule  days  total  win_day  loss_day  ratio  worst  worst5  worst10 months_up
+                            current calls    30  40773     3685     -3293   1.12 -11091  -26400   -32933       2/2
+          with rules, expanding (primary)    30  46496     5001     -3627   1.38 -10532  -33554   -42490       2/2
+with rules, trailing 120 days (secondary)    30  29433     4208     -3859   1.09 -12812  -34479   -45269       2/2
+
+expanding (primary): what the walk-forward switched on, by month (R1 threshold / R2 cap / R3)
+2025-10    (20, None, False)
+2025-11     (20, 500, False)
+2025-12    (20, None, False)
+2026-01    (20, None, False)
+2026-02    (20, None, False)
+2026-03    (20, None, False)
+2026-04    (10, None, False)
+2026-05    (10, None, False)
+2026-06    (10, None, False)
+2026-07    (10, None, False)
+2026-08    (10, None, False)
+2026-09    (10, None, False)
+2026-10    (10, None, False)
+2026-11    (10, None, False)
+2026-12    (10, None, False)
+
+trailing 120 days (secondary): what the walk-forward switched on, by month (R1 threshold / R2 cap / R3)
+2025-10    (20, None, False)
+2025-11     (20, 500, False)
+2025-12    (20, None, False)
+2026-01    (20, None, False)
+2026-02    (15, None, False)
+2026-03    (10, None, False)
+2026-04    (10, None, False)
+2026-05     (10, 500, False)
+2026-06     (10, 500, False)
+2026-07     (10, 500, False)
+2026-08     (10, 500, False)
+2026-09     (10, 500, False)
+2026-10     (10, None, True)
+2026-11     (10, None, True)
+2026-12      (5, None, True)
