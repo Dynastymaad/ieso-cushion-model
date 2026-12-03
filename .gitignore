@@ -39,3 +39,6 @@ Thumbs.db
 !tools/check_secrets.py
 
 _github_upload/
+
+# ---- research scratch (Claude read_v6 tests: data copies, NRG pulls) -- keep off GitHub ----
+model/research/read_v6/

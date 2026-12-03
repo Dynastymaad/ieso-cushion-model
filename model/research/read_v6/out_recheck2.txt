@@ -1,6 +1,0 @@
-OK   25 days lost $8k+, total $-434,679
-OK   157 losing days, $-743,837
-   unit surprise 300+ MW against the call (unweighted): big losers         52%
-   unit surprise 300+ MW against the call (unweighted): other losing days  26%
-   unit surprise 300+ MW against the call (unweighted): winning days       26%
-OK   cap 10 h per side per hub, full window: $975,790 (reported $975,790)
