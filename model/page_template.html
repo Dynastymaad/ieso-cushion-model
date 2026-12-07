@@ -163,7 +163,7 @@ table.prt thead tr.g th{font-size:10px;letter-spacing:.06em;text-transform:upper
 table.prt td.he,table.prt th.he{text-align:center;font-weight:600}
 table.prt .bl{border-left:1px solid var(--line)}
 table.prt .nl{background:var(--pnl)}table.prt .cu{background:var(--pcu)}
-table.prt td.lbear{box-shadow:inset 5px 0 0 var(--pd3)}
+table.prt td.lbear{box-shadow:inset 5px 0 0 var(--pd3)} table.prt td.lbull{box-shadow:inset -5px 0 0 var(--pu3)}
 .prcc .u1{background:var(--pu1)!important}.prcc .u2{background:var(--pu2)!important}.prcc .u3{background:var(--pu3)!important;font-weight:600}.prcc .n0{background:var(--pn0)!important}.prcc .d1{background:var(--pd1)!important}.prcc .d2{background:var(--pd2)!important}.prcc .d3{background:var(--pd3)!important;font-weight:600}
 .prgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 textarea.prnote{font:inherit;font-size:13px;width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:10px;box-sizing:border-box}
@@ -209,6 +209,7 @@ table.pht td.none{text-align:center;color:var(--ink3);font-family:var(--f-body);
     </div>
   </header>
 
+  <div id="ctxnotes" class="panel small" hidden style="margin:6px 0 10px"></div>
   <div id="healthbanner" hidden class="note" style="border-left-color:var(--sell);background:var(--sell-soft)"></div>
   <nav class="tabs" role="tablist" aria-label="Views"><button id="t-next" role="tab" aria-selected="true">Next day</button><button id="t-fu" role="tab" aria-selected="false">Fundamentals</button><button id="t-dv" role="tab" aria-selected="false">DA Virtual</button><button id="t-eo" role="tab" aria-selected="false">East–Ottawa &amp; Quebec</button><button id="t-out" role="tab" aria-selected="false">Outages</button><button id="t-gt" role="tab" aria-selected="false">Gates</button><button id="t-mr" role="tab" aria-selected="false">Market read</button><button id="t-hi" role="tab" aria-selected="false">History</button><button id="t-co" role="tab" aria-selected="false">Correlation</button></nav>
 
@@ -269,7 +270,7 @@ table.pht td.none{text-align:center;color:var(--ink3);font-family:var(--f-body);
     <div class="sechead"><h2>Fundamentals, hour by hour</h2><span class="muted small">bid-time only (D−1 morning) · same table as the Ontario Read Practice page</span></div>
     <div class="prcard"><div class="prfacts" id="prfacts"></div></div>
     <div class="prctl"><label><input type="checkbox" id="prcc" checked> Colour code</label>
-      <span class="prlegend"><span>Bullish (RT likely above DA):</span><span><i style="background:var(--pu1)"></i>60–75th pct</span><span><i style="background:var(--pu2)"></i>75–90th</span><span><i style="background:var(--pu3)"></i>90th+</span><span style="margin-left:6px"><i style="background:var(--pn0)"></i>Neutral 40–60th</span><span style="margin-left:6px">Bearish:</span><span><i style="background:var(--pd1)"></i>25–40th</span><span><i style="background:var(--pd2)"></i>10–25th</span><span><i style="background:var(--pd3)"></i>under 10th</span><span><i style="background:transparent;box-shadow:inset 4px 0 0 var(--pd3)"></i>HE bar = load bearish (Tesla and Dynasty 300+ MW under IESO)</span></span></div>
+      <span class="prlegend"><span>Bullish (RT likely above DA):</span><span><i style="background:var(--pu1)"></i>60–75th pct</span><span><i style="background:var(--pu2)"></i>75–90th</span><span><i style="background:var(--pu3)"></i>90th+</span><span style="margin-left:6px"><i style="background:var(--pn0)"></i>Neutral 40–60th</span><span style="margin-left:6px">Bearish:</span><span><i style="background:var(--pd1)"></i>25–40th</span><span><i style="background:var(--pd2)"></i>10–25th</span><span><i style="background:var(--pd3)"></i>under 10th</span><span><i style="background:transparent;box-shadow:inset 4px 0 0 var(--pd3)"></i>HE bar = load bearish (Tesla and Dynasty 300+ MW under IESO)</span><span><i style="background:transparent;box-shadow:inset -4px 0 0 var(--pu3)"></i>right HE bar = range screen: no model trade, P90 ≥ +$20 and P25 ≥ −$20 (paper long)</span></span></div>
     <p class="small muted" style="margin:0">Each cell is ranked against the same hour on up to 60 earlier days that had settled before the bid. Green always means pointing to RT above DA (bullish RT), red means pointing to RT below DA (bearish RT). Signed columns (Tesla − IESO, wind 3 h change, net load 3 h change, gas ramps, DA vs usual) are coloured by their sign first, then by size against past values on the same side; near zero is blue. Hover a cell for its percentile.</p>
     <div class="prtw prcc" id="prtw"><table class="prt" id="prtable"></table></div>
     <div class="small muted" id="rtnote"></div>
@@ -1347,6 +1348,12 @@ function fuRender(){
   const n=v=>v==null?'–':Math.round(v).toLocaleString('en-US'), d=(v,k=1)=>v==null?'–':Number(v).toFixed(k), sg=v=>v==null?'–':(v>0?'+':'')+Math.round(v).toLocaleString('en-US');
   const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], dow=s=>DOW[new Date(s+'T12:00:00Z').getUTCDay()];
   const S={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+  const RDH={}; (((B.rtdist||{}).hubs||{}).EAST||{hours:[]}).hours.forEach(x=>RDH[x.he]=x);
+  const rq=(v,c)=>`<td class="${c}">${v==null?'–':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(0)}</td>`;
+  const rdCells=r=>{const x=RDH[r.he]; if(!x) return '<td class="bl">–</td><td>–</td><td>–</td><td>–</td><td>–</td>';
+    const c10=x.q10>=-15?'u1':x.q10>=-25?'n0':x.q10>=-40?'d1':'d2', c25=x.q25>=-8?'u2':x.q25>=-15?'u1':x.q25>=-20?'n0':x.q25>=-30?'d1':'d2',
+          c50=x.q50>=5?'u2':x.q50>=2?'u1':x.q50<=-5?'d2':x.q50<=-2?'d1':'n0', c75=x.q75>=15?'u2':x.q75>=8?'u1':x.q75>=3?'n0':'d1', c90=x.q90>=40?'u3':x.q90>=20?'u2':x.q90>=10?'n0':'d1';
+    return rq(x.q10,'bl '+c10)+rq(x.q25,c25)+rq(x.q50,c50)+rq(x.q75,c75).replace('<td','<td')+rq(x.q90,c90);};
   const RR=(B.rtread&&B.rtread.hubs&&B.rtread.hubs.EAST)||[], RH={}; RR.forEach(x=>RH[x.he]=x); const SA=(B.rtread&&B.rtread.spare_adj)||{};
   const rtCell=r=>{const x=RH[r.he]; if(!x) return '<td>–</td><td>–</td>'; const g=x.rt_minus_da, c=g>=3?'u2':g<=-15?'d3':g<=-8?'d2':g<=-3?'d1':'n0';
     return `<td class="${c}" title="RT − DA fc ${g>0?'+':''}${d(g)}">${d(x.rt_p50)}</td><td>${d(x.rt_p10,0)}–${d(x.rt_p90,0)}</td>`;};
@@ -1361,17 +1368,17 @@ function fuRender(){
   const T=(r,k)=>r.ps&&r.ps[k]?(r.ps[k][1]==null?' title="near zero: neutral"':` title="${r.ps[k][0][0]==='u'?'bullish':'bearish'} side: bigger than ${r.ps[k][1]}% of past values on that side"`):r.pc&&r.pc[k]!=null?` title="${r.pc[k]}th percentile for HE${r.he}"`:'';
   const td=(r,k,txt,extra='')=>`<td class="${extra} ${C(r,k)}"${T(r,k)}>${txt}</td>`;
   const f=b=>b&&b[1]?`<span title="average RT − DA ${b[2]>0?'+':''}${b[2]} $/MWh"><b>${b[0]}/${b[1]}</b></span>`:'–';
-  const H=`<thead><tr class="g"><th class="he"></th><th colspan="7" class="bl">Load (MW)</th><th colspan="5" class="bl">Wind (MW)</th><th class="bl">Solar</th><th colspan="3" class="bl nl">Net load (MW)</th><th colspan="4" class="bl cu">Cushion: headroom (MW)</th><th colspan="5" class="bl">Gas (MW)</th><th colspan="3" class="bl">Hydro / ties</th><th colspan="5" class="bl">Price (East)</th><th colspan="2" class="bl" title="Days RT settled above DA at this hour, East, last 7 / 14 settled days known at the bid. Hover for the average RT − DA.">RT beat DA</th></tr>
+  const H=`<thead><tr class="g"><th class="he"></th><th colspan="7" class="bl">Load (MW)</th><th colspan="5" class="bl">Wind (MW)</th><th class="bl">Solar</th><th colspan="3" class="bl nl">Net load (MW)</th><th colspan="4" class="bl cu">Cushion: headroom (MW)</th><th colspan="5" class="bl">Gas (MW)</th><th colspan="3" class="bl">Hydro / ties</th><th colspan="5" class="bl">Price (East)</th><th colspan="5" class="bl" title="RT − DA range for each hour from bid-time inputs (East, $/MWh). Green P90 = real upside, green P25 = small downside.">RT − DA range</th><th colspan="2" class="bl" title="Days RT settled above DA at this hour, East, last 7 / 14 settled days known at the bid. Hover for the average RT − DA.">RT beat DA</th></tr>
   <tr><th class="he">HE</th><th class="bl">${ST("load","IESO")}IESO</th><th>${ST("load","Tesla")}Tesla</th><th>${ST("load","Dynasty")}Dyna&shy;sty</th><th>${ST("load","Meteo")}Meteo</th><th>Tesla − IESO</th><th title="Dynasty − IESO">Dyn − IESO</th><th title="Meteologica − IESO">Meteo − IESO</th><th class="bl">${ST("wind","IESO")}IESO</th><th>${ST("wind","Meteo")}Meteo</th><th>Models low</th><th>Models high</th><th>3 h change</th><th class="bl">MW</th>
   <th class="bl nl" title="IESO demand − nuclear − IESO wind − solar">IESO basis</th><th class="nl">3 h change</th><th class="nl" title="Highest load forecast − nuclear − lowest wind forecast − solar">Worst case</th>
   <th class="bl cu" title="Gas available + hydro available − net load">IESO basis</th><th class="cu">If Tesla load</th><th class="cu">If wind at models low</th><th class="cu">Worst case</th>
-  <th class="bl" title="Gas expected online (gas need)">Online (exp)</th><th title="Change in gas expected online from the previous hour">Online ramp 1 h</th><th title="Change from 3 hours earlier">Ramp 3 h</th><th>Spare</th><th title="Spare corrected by the last 30 days' average miss of gas expected vs gas that actually ran (same hour, through 2 days ago). Gas need has been running high this fall, so real spare has been larger.">Spare adj.</th><th class="bl">Hydro exp</th><th title="Our forecast of net exports at the bid">Exp fc</th><th title="Net exports that cleared in day-ahead for YESTERDAY, same hour (known at the bid)">Cleared yday</th><th class="bl">CAHR</th><th>DA fc $</th><th>vs usual</th><th title="RT P50 read: DA forecast + what all bid-time fundamentals expect RT − DA to be (typical hour, not spikes)">RT P50 $</th><th title="80% of hours landed inside this range in the walk-forward test">RT P10–P90</th><th class="bl">7 d</th><th>14 d</th></tr></thead>`;
-  const Bd=R.map(r=>`<tr class="${r.he>=16&&r.he<=21?'eve':''}"><td class="he ${r.lb?'lbear':''}"${r.lb?' title="Load bearish: Tesla and Dynasty 300+ MW under IESO"':''}>${r.he}</td>${td(r,'dem',n(r.dem),'bl')}${td(r,'tes',n(r.tes))}${td(r,'dyn',n(r.dyn))}${td(r,'met',n(r.met))}${td(r,'tg',sg(r.tg))}${gapCell(r.dyn,r.dem)}${gapCell(r.met,r.dem)}
+  <th class="bl" title="Gas expected online (gas need)">Online (exp)</th><th title="Change in gas expected online from the previous hour">Online ramp 1 h</th><th title="Change from 3 hours earlier">Ramp 3 h</th><th>Spare</th><th title="Spare corrected by the last 30 days' average miss of gas expected vs gas that actually ran (same hour, through 2 days ago). Gas need has been running high this fall, so real spare has been larger.">Spare adj.</th><th class="bl">Hydro exp</th><th title="Our forecast of net exports at the bid">Exp fc</th><th title="Net exports that cleared in day-ahead for YESTERDAY, same hour (known at the bid)">Cleared yday</th><th class="bl">CAHR</th><th>DA fc $</th><th>vs usual</th><th title="RT P50 read: DA forecast + what all bid-time fundamentals expect RT − DA to be (typical hour, not spikes)">RT P50 $</th><th title="80% of hours landed inside this range in the walk-forward test">RT P10–P90</th><th class="bl" title="1 hour in 10 came in at or below this">P10</th><th title="1 hour in 4 came in at or below this">P25</th><th title="middle">P50</th><th title="1 hour in 4 came in above this">P75</th><th title="1 hour in 10 came in above this">P90</th><th class="bl">7 d</th><th>14 d</th></tr></thead>`;
+  const Bd=R.map(r=>`<tr class="${r.he>=16&&r.he<=21?'eve':''}"><td class="he ${r.lb?'lbear':''} ${RDH[r.he]&&RDH[r.he].screen?'lbull':''}" title="${[r.lb?'Load bearish: Tesla and Dynasty 300+ MW under IESO':'', RDH[r.he]&&RDH[r.he].act&&RDH[r.he].act!=='–'?RDH[r.he].act:''].filter(Boolean).join(' · ')}">${r.he}</td>${td(r,'dem',n(r.dem),'bl')}${td(r,'tes',n(r.tes))}${td(r,'dyn',n(r.dyn))}${td(r,'met',n(r.met))}${td(r,'tg',sg(r.tg))}${gapCell(r.dyn,r.dem)}${gapCell(r.met,r.dem)}
   ${td(r,'w',n(r.w),'bl')}${td(r,'wm',n(r.wm))}${td(r,'wlo',n(r.wlo))}${td(r,'whi',n(r.whi))}${td(r,'w3',sg(r.w3))}${td(r,'sol',n(r.sol),'bl')}
   ${td(r,'res','<b>'+n(r.res)+'</b>','bl nl')}${td(r,'n3',sg(r.n3),'nl')}${td(r,'nlW',n(r.nlW),'nl')}
   ${td(r,'head','<b>'+n(r.head)+'</b>','bl cu')}${td(r,'hT',n(r.hT),'cu')}${td(r,'hW',n(r.hW),'cu')}${td(r,'hX',n(r.hX),'cu')}
   ${td(r,'need',n(r.need),'bl')}${td(r,'r1',sg(r.r1))}${td(r,'r3',sg(r.r3))}${td(r,'sp',n(r.sp))}<td title="${SA[r.he]&&SA[r.he].miss!=null?'30-day avg miss '+sg(SA[r.he].miss)+' MW':''}">${SA[r.he]?n(SA[r.he].sp_adj):'–'}</td>
-  ${td(r,'hyd',n(r.hyd),'bl')}${td(r,'exp',sg(r.exp))}${td(r,'xy',n(r.xy))}${td(r,'cahr',d(r.cahr),'bl')}${td(r,'daf',d(r.daf))}${td(r,'vs',r.vs==null?'–':(r.vs>0?'+':'')+d(r.vs))}${rtCell(r)}
+  ${td(r,'hyd',n(r.hyd),'bl')}${td(r,'exp',sg(r.exp))}${td(r,'xy',n(r.xy))}${td(r,'cahr',d(r.cahr),'bl')}${td(r,'daf',d(r.daf))}${td(r,'vs',r.vs==null?'–':(r.vs>0?'+':'')+d(r.vs))}${rtCell(r)}${rdCells(r)}
   ${td(r,'f7',f(r.b7),'bl')}${td(r,'f14',f(r.b14))}</tr>`).join('');
   $('#prtable').innerHTML=H+'<tbody>'+Bd+'</tbody>';
   if (FS.load){ const f=(k)=>{const q=FS[k]; return Object.entries(q.scores).map(([v,s])=>`${q.best===v?'<b>★ '+v+'</b>':v} ${s.mae==null?'–':s.mae}`).join(' · ');};
@@ -1405,6 +1412,23 @@ function tcRender(){ const T=B.temp, el=$('#tcsec'); if(!el) return; if(!T||!T.h
   $('#tchrs').innerHTML=`<tr><th>HE</th><th>Temp fc</th><th>Feels fc</th><th>Temp ${T.d2.slice(5)}</th><th>Feels ${T.d2.slice(5)}</th><th>Heat MW/°C</th><th>Cool MW/°C</th><th>Heating MW</th><th>Cooling MW</th><th>Total MW</th><th>Card</th></tr>`+
     T.hours.map(h=>`<tr><td>${h.he}</td><td class="num">${f1(h.t_fc)}</td><td class="num">${f1(h.feel_fc)}</td><td class="num">${f1(h.t_d2)}</td><td class="num">${f1(h.feel_d2)}</td><td class="num muted">${h.heat}</td><td class="num muted">${h.cool}</td><td class="num">${sg(h.hmw)}</td><td class="num">${sg(h.cmw)}</td><td class="num" style="${col(h.mw)}">${sg(h.mw)}</td><td class="num" style="${col(h.pt)}">${h.pt>0?'+1':h.pt<0?'−1':'0'}</td></tr>`).join('');
 }
+// ================= Context notes at the top of the page (Dec 6 2026; display only, from model/rt_dist.py) =================
+function ctxRender(){
+  const el = $('#ctxnotes'); if (!el) return; const R = B.rtdist; if (!R || !R.notes){ el.hidden = true; return; } el.hidden = false;
+  const N = R.notes, n0 = v => v==null ? '–' : Math.round(v).toLocaleString('en-CA');
+  const on = s => `<b style="color:var(--sell)">${s}</b>`, off = s => `<span class="muted">${s}</span>`;
+  const lim = a => a.map(l => `${l.key||(l.iface||'').replace('Ontario-','')||'Bryson'} ${n0(l.limit)}${l.ais?' of '+n0(l.ais):''} MW ${l.hours||''}${l.why?' ('+l.why+')':''}`).join('; ');
+  const units = (N.nuc_units||[]).map(u => `${u.unit} ${n0(u.out)} MW ${u.state}`).join(', ');
+  const s1 = [N.ny&&N.ny.length ? on('Niagara limited: ')+lim(N.ny) : off('Niagara normal'), N.d5a&&N.d5a.length ? on('D5A / FIO–SLW cut: ')+lim(N.d5a) : off('FIO/SLW normal'),
+              N.bryson&&N.bryson.length ? on('Bryson limited: ')+lim(N.bryson) : off('Bryson normal'), (N.high_demand ? on('High-demand day: ') : off('Demand: '))+`peak ${n0(N.peak_dem)} MW (threshold 18,500)`].join(' · ');
+  const s2 = N.ew3==null ? off('not available') : (N.ew3>=5 ? on(`East over West by $${N.ew3.toFixed(1)} over the last 3 days`) : off(`East over West by $${N.ew3.toFixed(1)} over the last 3 days`));
+  const s3 = (N.ret_nuc||0)>=150 ? on(`IESO counts on ${n0(N.ret_nuc)} MW of nuclear coming back. `)+(units?`Units: ${units}.`:'') : off('No nuclear return assumed.')+(units?` <span class="muted">Out: ${units}.</span>`:'');
+  el.innerHTML = `<div style="display:flex;flex-direction:column;gap:5px">
+    <div><b>1. Niagara limited, D5A out, or Bryson limited on a high-demand day: lean short East.</b> B shorts at full size when Niagara is limited on-peak. ${s1}</div>
+    <div><b>2. East running $5+ over West: short, but keep evening shorts normal size.</b> ${s2}</div>
+    <div><b>3. Nuclear return assumed: check whether the unit is actually ramping.</b> ${s3}</div>
+    <div class="muted" style="font-size:12px">${R.date} · limits from IESO's transmission limits report${N.limits_asof?' ('+N.limits_asof+')':''} · Niagara limits covering only overnight hours are ignored</div></div>`;
+}
 function safeRun(name, tab){
   const el = document.getElementById('tab-'+tab), old = el && el.querySelector('.render-err[data-n="'+name+'"]'); if (old) old.remove();
   try { const f = window[name] || eval(name); f(); }
@@ -1415,7 +1439,7 @@ function safeRun(name, tab){
 function render(){
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.id === 'hub-'+HUB ? 'true' : 'false'));
   $('#asof').textContent = `${ZN[HUB]} hub · DA for ${dlabel(B.target)} ${B.target.slice(0,4)} · inputs as of ${dlabel(B.origin)} 08:00 MT · hub limit ${B.hubs[HUB].cap_mw} MW`;
-  [['stats','next'],['ckRender','next'],['fan','next'],['table','next'],['stack','next'],['dvInit','dv'],['eoRender','eo'],['otRender','out'],['nyRender','next'],['fuRender','fu'],['gtRender','gt'],['hiRender','hi'],['hlRender','next'],['mrRender','mr'],['ttRender','mr'],['phRender','fu'],['mcRender','fu'],['tcRender','fu'],['coRender','co']].forEach(([n,t]) => safeRun(n, t));
+  [['stats','next'],['ckRender','next'],['fan','next'],['table','next'],['stack','next'],['dvInit','dv'],['eoRender','eo'],['otRender','out'],['nyRender','next'],['fuRender','fu'],['gtRender','gt'],['hiRender','hi'],['hlRender','next'],['mrRender','mr'],['ttRender','mr'],['phRender','fu'],['ctxRender','next'],['mcRender','fu'],['tcRender','fu'],['coRender','co']].forEach(([n,t]) => safeRun(n, t));
   showTab();
 }
 for (const z of ['EAST','OTTAWA']) $('#hub-'+z).addEventListener('click', () => { HUB = z; try{localStorage.setItem('ovd-hub', z)}catch(e){} render(); });

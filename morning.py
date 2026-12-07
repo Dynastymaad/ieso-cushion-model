@@ -90,7 +90,9 @@ if __name__ == '__main__':
     if time.localtime().tm_wday == 0 or '--weekly' in sys.argv:
         for c in WEEKLY: run(c, optional=True)
     run_par([['model/quebec2.py'], ['model/qc_adq2x.py'], ['model/pipeline_health.py'], ['model/congestion/cong_read.py', '--json']], optional=True)   # cong_read first so the Market changes box has today's outages
-    for c in MODEL[-2:]: run(c)
+    run(MODEL[-2])                                      # run_model.py
+    run(['model/rt_dist.py'], optional=True)             # Dec 6 2026: RT range by hour + context notes on the Fundamentals tab (display only; a failure does not stop the page)
+    run(MODEL[-1])                                      # build_page.py
     try:                                                # GitHub Pages serves /docs: keep a copy of the desk page there
         import shutil; d = HERE / 'docs'; d.mkdir(exist_ok=True); (d / '.nojekyll').touch()
         shutil.copyfile(HERE / 'site' / 'index.html', d / 'index.html')
