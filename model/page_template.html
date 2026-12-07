@@ -1419,12 +1419,15 @@ function ctxRender(){
   const on = s => `<b style="color:var(--sell)">${s}</b>`, off = s => `<span class="muted">${s}</span>`;
   const lim = a => a.map(l => `${l.key||(l.iface||'').replace('Ontario-','')||'Bryson'} ${n0(l.limit)}${l.ais?' of '+n0(l.ais):''} MW ${l.hours||''}${l.why?' ('+l.why+')':''}`).join('; ');
   const units = (N.nuc_units||[]).map(u => `${u.unit} ${n0(u.out)} MW ${u.state}`).join(', ');
-  const s1 = [N.ny&&N.ny.length ? on('Niagara limited: ')+lim(N.ny) : off('Niagara normal'), N.d5a&&N.d5a.length ? on('D5A / FIO–SLW cut: ')+lim(N.d5a) : off('FIO/SLW normal'),
-              N.bryson&&N.bryson.length ? on('Bryson limited: ')+lim(N.bryson) : off('Bryson normal'), (N.high_demand ? on('High-demand day: ') : off('Demand: '))+`peak ${n0(N.peak_dem)} MW (threshold 18,500)`].join(' · ');
+  const rng = hs => { const o=[]; (hs||[]).forEach(h=>{ const l=o[o.length-1]; if(l&&h===l[1]+1) l[1]=h; else o.push([h,h]); }); return o.map(([a,b])=>a===b?`HE${a}`:`HE${a}–${b}`).join(', '); };
+  const s1 = [N.hi_hrs&&N.hi_hrs.length ? on(`Demand forecast 18,500+ in ${rng(N.hi_hrs)}`)+` (peak ${n0(N.peak_dem)} MW)` : off(`No on-peak hour at 18,500+ (peak ${n0(N.peak_dem)} MW)`),
+              N.ny&&N.ny.length ? on('Niagara limited: ')+lim(N.ny) : off('Niagara normal'),
+              N.fett_dm1==null ? off('FETT: no day-ahead constraint file') : (N.fett_dm1.length ? `FETT in the latest day-ahead run (${rng(N.fett_dm1)}): West cheap vs Toronto and East; not a short signal on its own` : off('FETT not in the latest day-ahead run')),
+              `<span class="muted">Lines: ${[N.d5a&&N.d5a.length?'D5A cut ('+lim(N.d5a)+')':'FIO/SLW normal', N.bryson&&N.bryson.length?lim(N.bryson):'Bryson normal'].join('; ')}. Out most days; no extra effect found.</span>`].join(' · ');
   const s2 = N.ew3==null ? off('not available') : (N.ew3>=5 ? on(`East over West by $${N.ew3.toFixed(1)} over the last 3 days`) : off(`East over West by $${N.ew3.toFixed(1)} over the last 3 days`));
   const s3 = (N.ret_nuc||0)>=150 ? on(`IESO counts on ${n0(N.ret_nuc)} MW of nuclear coming back. `)+(units?`Units: ${units}.`:'') : off('No nuclear return assumed.')+(units?` <span class="muted">Out: ${units}.</span>`:'');
   el.innerHTML = `<div style="display:flex;flex-direction:column;gap:5px">
-    <div><b>1. Niagara limited, D5A out, or Bryson limited on a high-demand day: lean short East.</b> B shorts at full size when Niagara is limited on-peak. ${s1}</div>
+    <div><b>1. Hours with IESO's demand forecast at 18,500 MW+: lean short East (optional small short when the model has no call).</b> B shorts at full size when Niagara is limited on-peak. ${s1}</div>
     <div><b>2. East running $5+ over West: short, but keep evening shorts normal size.</b> ${s2}</div>
     <div><b>3. Nuclear return assumed: check whether the unit is actually ramping.</b> ${s3}</div>
     <div class="muted" style="font-size:12px">${R.date} · limits from IESO's transmission limits report${N.limits_asof?' ('+N.limits_asof+')':''} · Niagara limits covering only overnight hours are ignored</div></div>`;

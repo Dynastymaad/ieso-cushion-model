@@ -71,6 +71,8 @@ def main():
     ny = [l for l in L if 'New York' in str(l.get('iface', '')) and lim_hours(l)[0] <= 23 and lim_hours(l)[1] >= 8]
     d5 = [l for l in L if l.get('key') in ('FIO', 'SLW')]; br = [l for l in L if 'Bryson' in str(l.get('iface', ''))]
     pk_dem = float(a.dem_adq.max()) if len(a) else None; hi = pk_dem is not None and pk_dem >= 18500
+    hi_hrs = sorted(int(h) for h in a.index if 8 <= h <= 23 and a.loc[h, 'dem_adq'] >= 18500)   # Dec 7 2026: the tested rule is per hour, not the day's peak
+    dac = cong.get('da_constraints'); fett = None if not dac else sorted({h for k, v in (dac.get('south') or {}).items() if 'FETT' in k for h in v})   # FETT in the latest DA run before the bid
     ew = None
     try:
         p = pd.read_csv(C.DATA / 'prices_hourly.csv'); p = p[p.zone.isin(['EAST', 'WEST']) & (p.date < D)].dropna(subset=['da'])
@@ -79,7 +81,7 @@ def main():
     nuc_units = [dict(unit=u['unit'], out=u.get('out'), state=('back on the grid, ramping' if (u.get('cap') or 0) > 0 else 'at zero')) for u in b.get('outages', {}).get('units_out', []) if u.get('fuel') == 'Nuclear']
     ret_nuc_pk = float(Rd.loc[Rd.index.isin(range(8, 24)), 'ret_nuc'].max()) if len(Rd) else 0.0
     notes = {'ny': [dict(iface=l['iface'], limit=l.get('limit'), hours=l.get('hours'), why=l.get('why')) for l in ny], 'd5a': [dict(key=l['key'], limit=l.get('limit'), ais=l.get('ais'), hours=l.get('hours'), why=l.get('why')) for l in d5],
-             'bryson': [dict(limit=l.get('limit'), hours=l.get('hours'), why=l.get('why')) for l in br], 'peak_dem': pk_dem, 'high_demand': hi, 'ew3': ew,
+             'bryson': [dict(limit=l.get('limit'), hours=l.get('hours'), why=l.get('why')) for l in br], 'peak_dem': pk_dem, 'high_demand': hi, 'hi_hrs': hi_hrs, 'fett_dm1': fett, 'ew3': ew,
              'ret_nuc': r1(ret_nuc_pk), 'nuc_units': nuc_units, 'limits_asof': cong.get('limits_asof')}
     out = {'date': D, 'built': time.strftime('%Y-%m-%d %H:%M'), 'notes': notes, 'hubs': {}}
     logrows = []
@@ -105,7 +107,7 @@ def main():
             elif tier == 'A' and side < 0: act = 'Take: A short'
             elif tier == 'B' and side < 0: act = 'Full size: B short, NY tie limited' if (ny and on) else 'Half size: B short'
             elif screen: act = 'Paper long: range screen'
-            elif on and hi and (d5 or br): act = 'Optional small short: D5A/Bryson on a high-demand day'
+            elif on and ad.dem_adq >= 18500: act = 'Optional small short: demand forecast 18,500+ this hour'
             elif tier == 'B' and side > 0: act = 'Skip: B long'
             else: act = '–'
             hrs.append(dict(he=he, tier=tier, side=side, read=p_.get('read'), q10=r1(qv[10]), q25=r1(qv[25]), q50=r1(qv[50]), q75=r1(qv[75]), q90=r1(qv[90]), act=act, screen=bool(screen)))
