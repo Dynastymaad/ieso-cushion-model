@@ -83,6 +83,16 @@ def main():
     notes = {'ny': [dict(iface=l['iface'], limit=l.get('limit'), hours=l.get('hours'), why=l.get('why')) for l in ny], 'd5a': [dict(key=l['key'], limit=l.get('limit'), ais=l.get('ais'), hours=l.get('hours'), why=l.get('why')) for l in d5],
              'bryson': [dict(limit=l.get('limit'), hours=l.get('hours'), why=l.get('why')) for l in br], 'peak_dem': pk_dem, 'high_demand': hi, 'hi_hrs': hi_hrs, 'fett_dm1': fett, 'ew3': ew,
              'ret_nuc': r1(ret_nuc_pk), 'nuc_units': nuc_units, 'limits_asof': cong.get('limits_asof')}
+    # Dec 8 2026: NYISO DAM scheduled flow at the Ontario proxy (+ = Ontario exporting to NY), posts ~09:40-09:55 ET.
+    # Tested Sep 2025-Dec 2026 (East, on-peak): when <= 120 MW, A shorts earned $21.3/MWh vs $8.9 in other hours; A shorts at 85 MW (x1.25)
+    # in those hours +C$193k, 11 of 16 months better, +C$135k without the best 5 days, both halves positive. As card points it LOST money (not used).
+    nyf = {}
+    try:
+        nf = pd.read_csv(C.DATA / 'nyiso_dam_energy.csv', usecols=['date', 'he', 'ny_dni_oh']); nf = nf[nf.date == D].dropna()
+        nyf = {int(r.he): float(r.ny_dni_oh) for r in nf.itertuples()}
+    except Exception as ex: print('NY flow skipped:', ex)
+    ny_low = sorted(h for h, v in nyf.items() if 8 <= h <= 23 and v <= 120)
+    notes.update(ny_posted=bool(nyf), ny_flow={h: round(v) for h, v in nyf.items()}, ny_low_hrs=ny_low)
     out = {'date': D, 'built': time.strftime('%Y-%m-%d %H:%M'), 'notes': notes, 'hubs': {}}
     logrows = []
     try: CM = RC.fit(RC.hist(C.DATA / 'research' / 'physics_history_EAST.csv'), D)
@@ -104,14 +114,14 @@ def main():
             tier, side = p_.get('tier'), p_.get('side') or 0; on = 8 <= he <= 23
             screen = on and qv[90] >= 20 and qv[25] >= -20
             if tier == 'A' and side > 0: act = 'Take: A long'
-            elif tier == 'A' and side < 0: act = 'Take: A short'
+            elif tier == 'A' and side < 0: act = 'Take: A short, size up to 85 MW (NY flow low)' if he in ny_low else 'Take: A short'
             elif tier == 'B' and side < 0: act = 'Full size: B short, NY tie limited' if (ny and on) else 'Half size: B short'
             elif screen: act = 'Paper long: range screen'
-            elif on and ad.dem_adq >= 18500: act = 'Optional small short: demand forecast 18,500+ this hour'
+            elif on and ad.dem_adq >= 18500 and tier in ('N', 'C'): act = 'Optional small short: demand forecast 18,500+ this hour' + (' (stronger: NY flow low)' if he in ny_low else '')   # Dec 8 2026: N/C hours only (shorting B-long hours at 18.5k+ lost -$19/MWh, 4/13 months)
             elif tier == 'B' and side > 0: act = 'Skip: B long'
             else: act = '–'
             hrs.append(dict(he=he, tier=tier, side=side, read=p_.get('read'), q10=r1(qv[10]), q25=r1(qv[25]), q50=r1(qv[50]), q75=r1(qv[75]), q90=r1(qv[90]), act=act, screen=bool(screen)))
-            lr = dict(date=D, hub=z, he=he, tier=tier, side=side, q10=r1(qv[10]), q25=r1(qv[25]), q50=r1(qv[50]), q75=r1(qv[75]), q90=r1(qv[90]), screen=int(screen), act=act)
+            lr = dict(date=D, hub=z, he=he, tier=tier, side=side, q10=r1(qv[10]), q25=r1(qv[25]), q50=r1(qv[50]), q75=r1(qv[75]), q90=r1(qv[90]), screen=int(screen), act=act, ny_dni=nyf.get(he))
             if z == 'EAST':   # paper track only: curve (gas use x DA forecast, 120-day shape) and blend = average of curve and the range above
                 try:
                     eg_c = (f['gas_av'] - i['pub_sp']) / f['gas_av'] * 100 if f.get('gas_av') and i.get('pub_sp') is not None else None
