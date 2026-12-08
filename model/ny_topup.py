@@ -31,6 +31,18 @@ def fetch(D):
 def run(c):
     print('>>>', ' '.join(c), flush=True); return subprocess.run([PY, '-X', 'utf8'] + c, cwd=ROOT).returncode == 0
 
+def refresh_ny_panel():
+    """Dec 8 2026: the Next-day NY panel lives in bundle['ny'] (built by run_model); rebuild just that piece with the new flow."""
+    import json, ny_panel as NYP
+    bp = ROOT / 'site' / 'data' / 'bundle.json'; b = json.loads(bp.read_text())
+    pda = {h['he']: h['p_da'] for h in b['hubs']['EAST']['hours']}
+    b['ny'] = NYP.build(b['target'], pda); bp.write_text(json.dumps(b, default=float).replace('NaN', 'null'))
+    print('NY panel refreshed: posted', b['ny'].get('posted'), 'for', b['ny'].get('ref_day'))
+
+def copy_docs():
+    import shutil; d = ROOT / 'docs'; d.mkdir(exist_ok=True); (d / '.nojekyll').touch()
+    shutil.copyfile(ROOT / 'site' / 'index.html', d / 'index.html'); print('docs/index.html updated (GitHub Pages copy)')
+
 def push():
     g = lambda *a: subprocess.run(['git', '-c', 'gc.auto=0', '-c', 'maintenance.auto=false'] + list(a), cwd=ROOT, env=dict(os.environ, GIT_ASK_YESNO='false'))
     if not (ROOT / '.git').exists(): print('--push: folder not linked to GitHub'); return
@@ -53,8 +65,11 @@ def main():
         print('Zone A was not in this morning\'s read -> full rebuild from cache so the read includes it.')
         if not run(['morning.py', '--model']): print('FAILED: morning.py --model'); return
     else:
+        try: refresh_ny_panel()
+        except Exception as ex: print('NY panel refresh skipped:', ex)
         for c in (['model/rt_dist.py'], ['model/build_page.py']):
             if not run(c): print('FAILED:', c); return
+        copy_docs()
     if '--push' in sys.argv: push()
     print(f'done in {time.time() - t0:.0f}s (Zone A in read: {have_zoneA(D)}, flow: {bool(ok.get("damenergy"))}). Open site\\index.html.')
 
