@@ -4,6 +4,8 @@
     python morning.py --model    # skip the pulls, just rebuild the model and page from what is already in cache\\
     python morning.py --full     # same, but re-pull all history from the databases (automatic on Mondays)
     python morning.py --wind     # after ~07:40 MT: top up Meteologica wind, the NYISO DAM (~07:35 MT) and the latest IESO files, rebuild (about 2-3 min)
+    python -X utf8 model/ny_topup.py --push   # Dec 8 2026: right after the main run: waits for NY Zone A + scheduled flow, rebuilds what
+                                               # they feed (whole read if Zone A was late, else just the flow items), pushes
 
 Run it after IESO's pre-DA Adequacy file for tomorrow is out, ideally after the NYISO DAM (about 07:35 MT). The IESO DAM closes
 08:00 MT (10:00 EPT) all year. Clock notes (Nov 1 2026): IESO publishes on EST all year, so its pre-DA Adequacy (~07:50 EST) lands

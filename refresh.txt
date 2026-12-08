@@ -14,7 +14,11 @@ python -X utf8 morning.py --model --push
 
 
 
-						
-run python -X utf8 morning.py --wind --push
+					
+	
+run python -X utf8 morning.py --wind --push	
 
+
+
+python -X utf8 model/ny_topup.py --push
 	
