@@ -2,7 +2,7 @@
 flow at the Ontario border) ~09:40-09:55 ET, often after the morning run. This waits for tomorrow's two NYISO daily files, then:
   - if Zone A was NOT in the model yet  -> full rebuild from cache (morning.py --model): the read, DA forecast and ladders use NY Zone A
   - if only the flow was missing         -> rt_dist.py + build_page.py: NY Flows column, note 4, A-short sizing (the read is unchanged)
-    python -X utf8 model/ny_topup.py            # waits up to 10 min, checking every 30 s
+    python -X utf8 model/ny_topup.py            # waits up to 15 min, checking every 30 s
     python -X utf8 model/ny_topup.py --push     # same, then commits and pushes the page (same secret check as morning.py --push)
     python -X utf8 model/ny_topup.py --nowait   # one try
 """
@@ -57,7 +57,7 @@ def main():
     while True:
         ok = fetch(D)
         print(f'{time.strftime("%H:%M:%S")} NYISO for {D}: Zone A {"ok" if ok.get("damlbmp") else "missing"}, scheduled flow {"ok" if ok.get("damenergy") else "missing"}', flush=True)
-        if (ok.get('damlbmp') and ok.get('damenergy')) or not wait or time.time() - t0 > 600: break
+        if (ok.get('damlbmp') and ok.get('damenergy')) or not wait or time.time() - t0 > 900: break
         time.sleep(30)
     if not (ok.get('damlbmp') or ok.get('damenergy')): print('Nothing new from NYISO: page unchanged.'); return
     import parse_archive as PA; PA.nyiso()
