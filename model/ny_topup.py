@@ -53,17 +53,24 @@ def push():
 
 def main():
     D = dt.date.today() + dt.timedelta(days=1); t0 = time.time(); wait = '--nowait' not in sys.argv
-    zA_before = have_zoneA(D)
+    zA_before = have_zoneA(D); rebuilt = False
     while True:
         ok = fetch(D)
+        if ok.get('damlbmp') and not zA_before and not rebuilt:   # Dec 10 2026: Zone A feeds the read -> rebuild as soon as it lands, do not wait for the flow
+            import parse_archive as PA; PA.nyiso()
+            if have_zoneA(D):
+                print('Zone A was not in this morning\'s read -> rebuilding now (morning.py --model), then still waiting for the flow.', flush=True)
+                rebuilt = run(['morning.py', '--model'])
+                if rebuilt and '--push' in sys.argv: push()
         print(f'{time.strftime("%H:%M:%S")} NYISO for {D}: Zone A {"ok" if ok.get("damlbmp") else "missing"}, scheduled flow {"ok" if ok.get("damenergy") else "missing"}', flush=True)
         if (ok.get('damlbmp') and ok.get('damenergy')) or not wait or time.time() - t0 > 900: break
         time.sleep(30)
     if not (ok.get('damlbmp') or ok.get('damenergy')): print('Nothing new from NYISO: page unchanged.'); return
     import parse_archive as PA; PA.nyiso()
-    if not zA_before and have_zoneA(D):
+    if not zA_before and have_zoneA(D) and not rebuilt:
         print('Zone A was not in this morning\'s read -> full rebuild from cache so the read includes it.')
         if not run(['morning.py', '--model']): print('FAILED: morning.py --model'); return
+        copy_docs()
     else:
         try: refresh_ny_panel()
         except Exception as ex: print('NY panel refresh skipped:', ex)
