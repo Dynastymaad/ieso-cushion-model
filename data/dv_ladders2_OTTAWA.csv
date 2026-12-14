@@ -1,3 +1,3 @@
 ladder,days,mwh_cleared,buy_mwh,sell_mwh,usd_per_mwh,usd_per_day,ci90_day,total,days_up,worst_day,h2_usd_mwh
-VA Hub auto-score,470,367115,17070,350045,1.55,1213,-1903..+4284,570176,63,-258708,0.08
+VA Hub auto-score,470,367185,17070,350115,1.55,1213,-1903..+4284,570131,63,-258708,0.08
 "Ours: v2 SELL=5, buy band=1, else no orders",457,386870,62890,323980,6.28,5319,+2671..+8010,2430865,63,-181201,5.57
