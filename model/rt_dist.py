@@ -113,9 +113,11 @@ def main():
             for k in range(1, len(Q)): qv[Q[k]] = max(qv[Q[k]], qv[Q[k - 1]])        # keep the levels in order
             tier, side = p_.get('tier'), p_.get('side') or 0; on = 8 <= he <= 23
             screen = on and qv[90] >= 20 and qv[25] >= -20
-            if tier == 'A' and side > 0: act = 'Take: A long'
+            if tier == 'A' and side > 0: act = 'Take: A long (low spike odds: exports absorbing, spike screen off)' if p_.get('lowodds') else 'Take: A long'
             elif tier == 'A' and side < 0: act = 'Take: A short, size up to 85 MW (NY flow low)' if he in ny_low else 'Take: A short'
+            elif tier == 'B' and side < 0 and p_.get('c2b'): act = 'Half size: B short (card overruled: export cushion)'   # Dec 21 2026: never upsized
             elif tier == 'B' and side < 0: act = 'Full size: B short, NY tie limited' if (ny and on) else 'Half size: B short'
+            elif tier == 'B' and side > 0 and p_.get('c2l'): act = 'Half size: B long (card overruled: exports firming / cold snap)'   # Dec 21 2026
             elif screen: act = 'Paper long: range screen'
             elif on and ad.dem_adq >= 18500 and tier in ('N', 'C'): act = 'Optional small short: demand forecast 18,500+ this hour' + (' (stronger: NY flow low)' if he in ny_low else '')   # Dec 8 2026: N/C hours only (shorting B-long hours at 18.5k+ lost -$19/MWh, 4/13 months)
             elif tier == 'B' and side > 0: act = 'Skip: B long'

@@ -21,6 +21,7 @@ g = e.groupby('date'); e['w3'] = e.wind_fc - g.wind_fc.shift(3); e['g3'] = e.gas
 e['vs'] = e.p_da - e.groupby('he').p_da.transform(lambda s: s.shift(1).rolling(14, min_periods=5).median()); e['rd'] = e.rt - e.da
 nw = [c for c in e if c.startswith('wf_') and c != 'wf_meteologica']; e['w_lo'] = e[nw].min(axis=1); e['w_hi'] = e[nw].max(axis=1)
 e = P.prep(e, P.ieso_bias(e))
+if z != 'EAST': e['cushion'] = np.nan; e['cushion5'] = np.nan; e['xbrake'] = np.nan; e['xcold'] = np.nan
 act = C.actual_demand()[['date', 'he', 'ont_dem']].merge(C.fuel_actual(), on=['date', 'he'], how='outer').merge(pd.read_csv(C.DATA / 'intertie_actual.csv')[['date', 'he', 'tot_flow']], on=['date', 'he'], how='outer')
 out = []
 for D in sorted(e.date.unique()):
@@ -32,7 +33,7 @@ for D in sorted(e.date.unique()):
         P.annotate(x); i = x['inputs']
         out.append(dict(date=D, he=x['he'], read=x['read'], base=x['base'], **{'p_' + k: v for k, v in x['pieces'].items()}, score=x['card'], **{'c_' + k: v for k, v in x['card_pts'].items()},
                         thin=x['thin'], tier=x['tier'], side=x['side'], soft=x['soft'], action=x['action'], load_src=i['load_src'], wind_src=i['wind_src'], load_gap=i['load_gap'], wind_gap=i['wind_gap'],
-                        w3=i['w3'], w_up=i.get('w_up'), vs=i['vs'], ny=i['ny'], ts=i.get('ts'), tc=i.get('tc'), missing='|'.join(miss), rd=x['rd'], da_fc=x['da_fc']))
+                        w3=i['w3'], w_up=i.get('w_up'), vs=i['vs'], ny=i['ny'], ts=i.get('ts'), tc=i.get('tc'), missing='|'.join(miss), rd=x['rd'], da_fc=x['da_fc'], c2b=x.get('c2b', False), c2l=x.get('c2l', False), lowodds=x.get('lowodds', False), cushion=i.get('cushion'), cushion5=i.get('cushion5'), xbrake=i.get('xbrake'), xcold=i.get('xcold')))
 h = pd.DataFrame(out)
 keep = ['date', 'he', 'dem_fc', 'lf_tesla', 'lf_meteologica', 'lf_dynasty', 'wind_fc', 'wf_meteologica', 'w_models', 'w_lo', 'w_hi', 'solar_fc', 'nuc_av', 'hyd_exp', 'exp_exp', 'resid_fc',
         'gas_hat', 'gas_av', 'pub_sp', 'priv_sp', 'head', 'g3', 'res3', 'da', 'rt', 'wkend']

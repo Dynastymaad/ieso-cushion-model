@@ -169,9 +169,9 @@ table.prt td.lbear{box-shadow:inset 5px 0 0 var(--pd3)} table.prt td.lbull{box-s
 textarea.prnote{font:inherit;font-size:13px;width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:10px;box-sizing:border-box}
 .prbtn{font:inherit;font-weight:500;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:6px;padding:6px 12px;cursor:pointer}
 /* Nov 1 2026: physics read + scorecard (Fundamentals tab) */
-:root{--pc-load:#C2643C;--pc-wind:#2E8A8A;--pc-spare:#3F7FC1;--pc-da:#6B4FA0;--pc-ramp:#C9921A;--pc-ny:#6F7F2A;--pc-hr:#9AA5A1}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pc-load:#E8936C;--pc-wind:#5FC4C4;--pc-spare:#7FB2EA;--pc-da:#B7A0E6;--pc-ramp:#EBC45A;--pc-ny:#B5C76A;--pc-hr:#6E7A76}}
-:root[data-theme="dark"]{--pc-load:#E8936C;--pc-wind:#5FC4C4;--pc-spare:#7FB2EA;--pc-da:#B7A0E6;--pc-ramp:#EBC45A;--pc-ny:#B5C76A;--pc-hr:#6E7A76}
+:root{--pc-load:#C2643C;--pc-wind:#2E8A8A;--pc-spare:#3F7FC1;--pc-da:#6B4FA0;--pc-ramp:#C9921A;--pc-ny:#6F7F2A;--pc-qc:#2F5D8A;--pc-hr:#9AA5A1}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pc-load:#E8936C;--pc-wind:#5FC4C4;--pc-spare:#7FB2EA;--pc-da:#B7A0E6;--pc-ramp:#EBC45A;--pc-ny:#B5C76A;--pc-qc:#8CB6E0;--pc-hr:#6E7A76}}
+:root[data-theme="dark"]{--pc-load:#E8936C;--pc-wind:#5FC4C4;--pc-spare:#7FB2EA;--pc-da:#B7A0E6;--pc-ramp:#EBC45A;--pc-ny:#B5C76A;--pc-qc:#8CB6E0;--pc-hr:#6E7A76}
 .phcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .phhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
 .phban{background:var(--warn-soft);border-left:3px solid var(--warn);padding:6px 10px;border-radius:4px;font-size:13px}
@@ -209,6 +209,7 @@ table.pht td.none{text-align:center;color:var(--ink3);font-family:var(--f-body);
     </div>
   </header>
 
+  <div id="rgbanner" hidden role="alert" style="margin:6px 0 10px;padding:10px 14px;border:2px solid #C62828;border-radius:8px;color:#C62828;font-weight:600;line-height:1.45"></div>
   <div id="ctxnotes" class="panel small" hidden style="margin:6px 0 10px"></div>
   <div id="healthbanner" hidden class="note" style="border-left-color:var(--sell);background:var(--sell-soft)"></div>
   <nav class="tabs" role="tablist" aria-label="Views"><button id="t-next" role="tab" aria-selected="true">Next day</button><button id="t-fu" role="tab" aria-selected="false">Fundamentals</button><button id="t-dv" role="tab" aria-selected="false">DA Virtual</button><button id="t-eo" role="tab" aria-selected="false">East–Ottawa &amp; Quebec</button><button id="t-out" role="tab" aria-selected="false">Outages</button><button id="t-gt" role="tab" aria-selected="false">Gates</button><button id="t-mr" role="tab" aria-selected="false">Market read</button><button id="t-hi" role="tab" aria-selected="false">History</button><button id="t-co" role="tab" aria-selected="false">Correlation</button></nav>
@@ -283,6 +284,10 @@ table.pht td.none{text-align:center;color:var(--ink3);font-family:var(--f-body);
       <div><h3 style="margin:0 0 4px;font-size:15px" id="tchh"></h3><div class="tablewrap"><table class="pht" id="tchrs"></table></div></div>
     </div>
     <div class="small muted" id="fsnote"></div>
+    <div class="phcard" id="rgsec" hidden>
+      <div class="eyebrow">Regime check · East · trailing 21 settled days vs trailing 90 · display only</div><h2 style="margin:0 0 6px">Is the market behaving like the model expects?</h2>
+      <div class="tablewrap"><table class="pht" id="rgtab"></table></div>
+    </div>
     <div class="phcard" id="phsec">
       <div class="phhead"><div><div class="eyebrow">Systematic read · tested on 2026 · display only, no ladder effect</div><h2 style="margin:0">Physics read and scorecard</h2><div class="small muted" id="phmeta"></div></div>
         <div class="phseg" role="group" aria-label="Hub for the physics read"><button data-phz="EAST" aria-pressed="true">East</button><button data-phz="OTTAWA" aria-pressed="false">Ottawa</button></div></div>
@@ -947,10 +952,32 @@ function mrRender(){
       return `<tr><td class="l">${r.factor}</td><td>${r.all==null?'–':r.all+'%'}</td><td><b>${r.last60==null?'–':r.last60+'%'}</b></td><td class="l small">${ch}</td></tr>`; }).join('');
 }
 // ================= Data health (Oct 31 2026) =================
+// Dec 21 2026: regime panel + one red banner at the top for stale critical inputs and regime drift (model/regime_panel.py)
+function rgRender(){
+  const R = B.regime, H = B.health, msgs = [];
+  if (H) H.rows.filter(r => !r.ok && r.critical).forEach(r => msgs.push(`Data lagging: ${r.label} (newest ${r.newest||'none'}).`));
+  if (R) (R.alerts||[]).forEach(a => msgs.push(a));
+  const bn = $('#rgbanner'); bn.hidden = !msgs.length; if (msgs.length) bn.innerHTML = '<div style="font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px">Check before bidding</div>' + msgs.map(m => `<div>• ${m}</div>`).join('');
+  const sec = $('#rgsec'); if (!R){ sec.hidden = true; return; } sec.hidden = false;
+  const n = R.now, b = R.base, f = (v,d=1,u='') => v==null?'–':(Number(v).toFixed(d)+u), sg = (v,d=1) => v==null?'–':((v>0?'+':'')+Number(v).toFixed(d));
+  const rows = [
+    ['Export cushion (MW of exports cut per 100 MW of surprise, 14 days)', R.cushion==null?'–':`14-day ${R.cushion} · 5-day ${R.cushion5==null?'–':R.cushion5} · conflict shorts ${R.c2b_state||''}`, f(R.cushion90,0), 'Dec 2025-Feb 2026 it sat near 0 (exports firm, spikes); now exports absorb a large share of each surprise. Conflict hours with a negative read trade as half-size shorts only when 14-day is 25+, 5-day is 15+ and no step-change brake (NY premium up $5+ and exports 200+ MW over plan this morning).'],
+    ['RT response to a surprise ($ per 100 MW, gas use 55%+)', f(n.sens,1), f(b.sens,1), 'Last winter about 4.6. Low = surprises get absorbed; longs need a spike.'],
+    ['Spike rate at 70%+ gas use ($50+ over DA)', f(n.spike70,0,'%')+` (${n.n70} h)`, f(b.spike70,0,'%')+` (${b.n70} h)`, 'Where spikes still happen.'],
+    ['Meteologica load bias (forecast − actual, MW)', sg(n.bias_met,0), sg(b.bias_met,0), 'Over ±100 skews the card’s load points.'],
+    ['Tesla load bias (MW)', sg(n.bias_tes,0), sg(b.bias_tes,0), ''],
+    ['IESO load bias (MW)', sg(n.bias_ieso,0), sg(b.bias_ieso,0), ''],
+    ['Negative read hours blocked by the card (conflict)', f(n.blocked,0,'%'), f(b.blocked,0,'%'), 'Shorts the read wanted that the card stopped.'],
+    ['Short wins when the read is negative', f(n.short_win,0,'%'), f(b.short_win,0,'%'), ''],
+    ['Read vs RT−DA (rank correlation)', sg(n.corr,2), sg(b.corr,2), 'Under +0.05 = the read has lost its edge.'],
+    ['Model trades $/MWh (A + B shorts, desk sizes)', sg(n.usd_mwh,1), sg(b.usd_mwh,1), `Last 14 days: ${sg(R.p14,1)}`],
+    ['A shorts / A longs called', `${n.a_short} / ${n.a_long}`, `${b.a_short} / ${b.a_long}`, '']];
+  $('#rgtab').innerHTML = '<tr><th class="l">Measure</th><th>Last 21 days</th><th>Last 90 days</th><th class="l">Why it matters</th></tr>' + rows.map(r => `<tr><td class="l">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="l small muted">${r[3]}</td></tr>`).join('');
+}
 function hlRender(){
   const H = B.health; if (!H) return;
   const bad = H.rows.filter(r => !r.ok), crit = bad.filter(r => r.critical);
-  $('#healthbanner').hidden = !crit.length;
+  $('#healthbanner').hidden = true;   // Dec 21 2026: stale inputs now show in the red banner at the top (rgRender)
   if (crit.length) $('#healthbanner').innerHTML = `<b>Stale input${crit.length>1?'s':''}:</b> ${crit.map(r => `${r.label} (newest ${r.newest||'none'})`).join(' · ')}. Numbers that use ${crit.length>1?'them':'it'} are out of date: see Gates → Data health.`;
   $('#hlsub').textContent = `checked ${H.checked} for delivery ${H.date} · ${bad.length ? bad.length + ' stale' : 'everything current'}`;
   $('#hltable').innerHTML = '<tr><th class="l">Input</th><th>Newest</th><th>Needs at least</th><th class="l">Status</th><th class="l">Feeds</th></tr>' +
@@ -1297,13 +1324,13 @@ function ckRender(){
 let PHZ='EAST';
 function phRender(){
   const X=B.physics; if(!X||!X.hubs||!X.hubs[PHZ]){ const s=$('#phsec'); if(s) s.hidden=true; return; }
-  const H=X.hubs[PHZ], R=H.rows, PC={"Load gap":"--pc-load","Wind gap":"--pc-wind","Spare":"--pc-spare","DA priced":"--pc-da","Ramps":"--pc-ramp","NY pull":"--pc-ny","Hour/weekend":"--pc-hr"};
+  const H=X.hubs[PHZ], R=H.rows, PC={"Load gap":"--pc-load","Wind gap":"--pc-wind","Spare":"--pc-spare","DA priced":"--pc-da","Ramps":"--pc-ramp","NY pull":"--pc-ny","Québec":"--pc-qc","Hour/weekend":"--pc-hr"};
   const f=(v,d=0)=>v==null?'—':(v>0?'+':'')+Number(v).toFixed(d), g=(v,d=0)=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
   const col=v=>v>=1.5?'var(--buy)':v<=-1.5?'var(--sell)':'var(--accent)';
   const TSz=((B.physics||{}).test||{})[PHZ]||{}, SOFTUP=(TSz.soft||{}).up||33, SOFTOTH=(TSz.soft||{}).other_long_up||47;
   const tcl=r=>r.tier==='A'?(r.side>0?'t-A':'t-As'):r.tier==='B'?(r.side>0?'t-B':'t-Bs'):r.tier==='C'?'t-C':'t-N';
   $('#phmeta').textContent=`${PHZ==='EAST'?'East':'Ottawa'} · delivery ${X.date} · read uses only what is known by 8 MT the day before · weights learned on the last 90 days (${g(H.train_hours)} hours, through D−2) · read = expected RT − DA, $/MWh`;
-  const mb=$('#phmiss'); mb.hidden=!(H.missing&&H.missing.length); if(H.missing&&H.missing.length) mb.textContent='Not loaded this morning, counted as typical (adds nothing): '+H.missing.map(m=>({ny_pull:'NY Zone A DA',gL:'vendor load',gW:'Meteologica wind',vs:'DA forecast'}[m]||m)).join(', ')+'.';
+  const mb=$('#phmiss'); mb.hidden=!(H.missing&&H.missing.length); if(H.missing&&H.missing.length) mb.textContent='Not loaded this morning, counted as typical (adds nothing): '+H.missing.map(m=>({ny_pull:'NY Zone A DA',qc_ovn:'Québec exports today HE1–6',gL:'vendor load',gW:'Meteologica wind',vs:'DA forecast'}[m]||m)).join(', ')+'.';
   $('#phpleg').innerHTML=Object.entries(PC).map(([k,c])=>`<span><span class="phsw" style="background:var(${c})"></span>${k}</span>`).join('');
   // chart
   const W=1100,Ht=230,L=46,Rm=10,T=12,Bm=26, vals=R.map(r=>r.read).concat(R.filter(r=>r.rd!=null).map(r=>r.rd));
@@ -1445,7 +1472,7 @@ function safeRun(name, tab){
 function render(){
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.id === 'hub-'+HUB ? 'true' : 'false'));
   $('#asof').textContent = `${ZN[HUB]} hub · DA for ${dlabel(B.target)} ${B.target.slice(0,4)} · inputs as of ${dlabel(B.origin)} 08:00 MT · hub limit ${B.hubs[HUB].cap_mw} MW`;
-  [['stats','next'],['ckRender','next'],['fan','next'],['table','next'],['stack','next'],['dvInit','dv'],['eoRender','eo'],['otRender','out'],['nyRender','next'],['fuRender','fu'],['gtRender','gt'],['hiRender','hi'],['hlRender','next'],['mrRender','mr'],['ttRender','mr'],['phRender','fu'],['ctxRender','next'],['mcRender','fu'],['tcRender','fu'],['coRender','co']].forEach(([n,t]) => safeRun(n, t));
+  [['stats','next'],['ckRender','next'],['fan','next'],['table','next'],['stack','next'],['dvInit','dv'],['eoRender','eo'],['otRender','out'],['nyRender','next'],['fuRender','fu'],['gtRender','gt'],['hiRender','hi'],['hlRender','next'],['mrRender','mr'],['ttRender','mr'],['phRender','fu'],['ctxRender','next'],['rgRender','next'],['mcRender','fu'],['tcRender','fu'],['coRender','co']].forEach(([n,t]) => safeRun(n, t));
   showTab();
 }
 for (const z of ['EAST','OTTAWA']) $('#hub-'+z).addEventListener('click', () => { HUB = z; try{localStorage.setItem('ovd-hub', z)}catch(e){} render(); });

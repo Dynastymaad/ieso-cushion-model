@@ -88,12 +88,14 @@ if __name__ == '__main__':
     run(['model/adq_fallback.py'])     # Nov 11 2026: on its own FIRST -- it rewrites cache/ieso_adq2_preDA.csv, which load_edge / supply_fc / blocks read
     run_par([['model/update_intertie_actual.py'], ['model/load_edge.py'], ['model/outage_timeline.py'],
              ['model/supply_fc.py'], ['model/blocks.py'], ['model/da_cleared_ties.py']])
-    run_par([['model/zone_backtest.py', 'EAST', 'OTTAWA'], ['model/da_virtual_bt.py', 'EAST', 'OTTAWA'], ['model/quebec.py']])   # needs blocks/load_edge | supply_fc/interties
+    run_par([['model/zone_backtest.py', 'EAST', 'OTTAWA'], ['model/da_virtual_bt.py', 'EAST', 'OTTAWA'], ['model/quebec.py']])
+    run(['model/qc_today.py'], optional=True)            # Dec 20 2026: Quebec HE1-6 exports today (needs quebec.py's qc_flows.csv) -> physics read input qc_ovn   # needs blocks/load_edge | supply_fc/interties
     if time.localtime().tm_wday == 0 or '--weekly' in sys.argv:
         for c in WEEKLY: run(c, optional=True)
     run_par([['model/quebec2.py'], ['model/qc_adq2x.py'], ['model/pipeline_health.py'], ['model/congestion/cong_read.py', '--json']], optional=True)   # cong_read first so the Market changes box has today's outages
     run(MODEL[-2])                                      # run_model.py
-    run(['model/rt_dist.py'], optional=True)             # Dec 6 2026: RT range by hour + context notes on the Fundamentals tab (display only; a failure does not stop the page)
+    run(['model/rt_dist.py'], optional=True)
+    run(['model/regime_panel.py'], optional=True)        # Dec 21 2026: regime check + red banner + paper track of the gated conflict->B short (display only)             # Dec 6 2026: RT range by hour + context notes on the Fundamentals tab (display only; a failure does not stop the page)
     run(MODEL[-1])                                      # build_page.py
     try:                                                # GitHub Pages serves /docs: keep a copy of the desk page there
         import shutil; d = HERE / 'docs'; d.mkdir(exist_ok=True); (d / '.nojekyll').touch()

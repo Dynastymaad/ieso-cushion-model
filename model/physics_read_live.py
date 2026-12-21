@@ -4,14 +4,16 @@ Each piece = weight x (today's input - its 90-day average), so pieces + 'typical
 import sys, json; sys.path.insert(0, 'model/research'); sys.path.insert(0, 'model')   # model/ first: research/ has its own true_tight.py
 import pandas as pd, numpy as np
 from sklearn.linear_model import Ridge
-F = ['gL', 'gW', 'inv_sp', 'xL', 'xW', 'vs', 'rich', 'cheap', 'bias_L', 'bias_W', 'w3', 'g3', 'res3', 'gap_low_W', 'w_spread', 'ny_pull', 'pub_sp', 'wk', 'blk']
+F = ['gL', 'gW', 'inv_sp', 'xL', 'xW', 'vs', 'rich', 'cheap', 'bias_L', 'bias_W', 'w3', 'g3', 'res3', 'gap_low_W', 'w_spread', 'ny_pull', 'pub_sp', 'wk', 'blk', 'qc_ovn']   # Dec 20 2026: + qc_ovn (qc_today.py)
 GROUPS = {'Load gap': ['gL', 'xL', 'bias_L'], 'Wind gap': ['gW', 'xW', 'bias_W', 'gap_low_W', 'w_spread'], 'Spare': ['inv_sp', 'pub_sp'],
-          'DA priced': ['vs', 'rich', 'cheap'], 'Ramps': ['w3', 'g3', 'res3'], 'NY pull': ['ny_pull'], 'Hour/weekend': ['wk', 'blk']}
+          'DA priced': ['vs', 'rich', 'cheap'], 'Ramps': ['w3', 'g3', 'res3'], 'NY pull': ['ny_pull'], 'Hour/weekend': ['wk', 'blk'], 'Québec': ['qc_ovn']}
 
 USE_STAR = False   # Nov 1 2026: starred-forecast gaps tested worse with the live daily refit (E -$5.3k, O -$4.4k/MW Sep25-Oct26), so Meteo first, then Tesla / models median
 EXP_FEAT = False   # Nov 5 2026 test: export shortfall (14-day-median exports minus modelled exports) as an extra read input
 EXP_DYN = False   # Nov 5 2026 test: net exports from the export model (data/research/export_hat.csv) instead of the 14-day median, in gas need / spare / gas ramp
 REAL_SP = False   # Nov 5 2026 test: spare from yesterday's DA export schedule + each hour's trailing-30-day gas miss (through D-2)
+CUSHION_C2B = True   # Dec 21 2026: conflict hours with a negative read -> half-size B short while the 14-day export cushion is 25+ MW per 100 (East; export_cushion.py)
+CUSHION_MIN = 25.0
 NY_FX = True    # Nov 5 2026: NY DA converted to CAD (USD/CAD known D-1). Tested Sep25-Nov26: plan E +$1.1k, O +$4.2k/MW, better in all three periods, 14/15 months up
 def star_sources(e):
     """Nov 1 2026: the forecast with the star (lowest mean abs miss over the 7 calendar days ending D-2, needs 3+ days),
@@ -48,6 +50,14 @@ def prep(e, bias):
     wval = np.select([e.wind_src == 'IESO', e.wind_src == 'Meteo'], [0.0, e.wind_fc - e.wf_meteologica], np.nan)
     e['gL'] = pd.Series(lval, index=e.index).fillna(gL0); e['gW'] = pd.Series(wval, index=e.index).fillna(gW0)
     if not USE_STAR: e['gL'], e['gW'] = gL0, gW0   # gap vs IESO from the starred forecast
+    # Dec 20 2026: Quebec overnight exports. Bid-day (D-1) HE1-6 Ontario->Quebec export schedule, applied to HE1-6 and HE23-24 of D
+    # (centred at 1,000 MW). Tested walk-forward in research/read_v6/variants_test3.py; data/qc_ovn.csv from model/qc_today.py.
+    try:
+        import common as C
+        q = pd.read_csv(C.DATA / 'qc_ovn.csv'); qm = dict(zip(q.date, q.qc_ovn_mw))
+        prev = (pd.to_datetime(e.date) - pd.Timedelta(days=1)).dt.strftime('%Y-%m-%d'); e['qc_y'] = prev.map(qm).astype(float)
+    except Exception: e['qc_y'] = np.nan
+    e['qc_ovn'] = np.where(e.he.isin([1, 2, 3, 4, 5, 6, 23, 24]), e.qc_y - 1000, 0.0)
     e['gap_low_W'] = e.wind_fc - e[nw].min(axis=1)
     e['w_up'] = e[nw].max(axis=1) - e.wind_fc                     # Nov 1 2026: highest of 9 weather models above IESO wind = wind that could still show up
     try:   # Nov 5 2026: export shortfall for the card (usual 14-day-median exports minus modelled exports, MW)
@@ -93,6 +103,13 @@ def prep(e, bias):
     for c in ['bias_L', 'bias_W', 'w3', 'g3', 'res3', 'gap_low_W', 'w_spread']: e[c] = e[c].fillna(0)   # ny_pull left blank when NY DA not loaded
     for c in ['pub_sp', 'inv_sp']: e[c] = e[c].fillna(e[c].median())
     e['xL'] = e.gL * e.inv_sp; e['xW'] = e.gW * e.inv_sp
+    try:
+        import export_cushion as XC
+        sg = XC.signals(e)
+        for a, b in (('cushion', 'c14'), ('cushion5', 'c5'), ('xbrake', 'brake'), ('xcold', 'cold'), ('x_dny', 'd_ny'), ('x_dev', 'xdev_y')): e[a] = e.date.map(sg[b])
+    except Exception as ex:
+        print('export cushion skipped:', ex)
+        for a in ('cushion', 'cushion5', 'xbrake', 'xcold', 'x_dny', 'x_dev'): e[a] = np.nan
     return e
 
 def read(e, D):
@@ -106,7 +123,7 @@ def read(e, D):
     for i, (_, r) in enumerate(t.iterrows()):
         pieces = {g: round(float(sum(C[i][F.index(f)] for f in fs)), 1) for g, fs in GROUPS.items()}
         out.append(dict(he=int(r.he), read=round(float(m.intercept_ + C[i].sum()), 1), base=round(float(m.intercept_), 1), pieces=pieces,
-                        inputs=dict(load_gap=round(r.gL), wind_gap=round(r.gW), load_src=r.load_src if isinstance(r.load_src, str) else None, w_up=None if pd.isna(r.w_up) else round(r.w_up), wind_src=r.wind_src if isinstance(r.wind_src, str) else None, wind_fc=None if pd.isna(r.wind_fc) else round(r.wind_fc), pub_sp=round(r.pub_sp), vs=round(r.vs, 1), w3=round(r.w3), g3=round(r.g3), ny=None if pd.isna(r.ny_pull) else round(r.ny_pull, 1), xs=None if pd.isna(getattr(r, 'xshort', np.nan)) else round(r.xshort), ts=None if pd.isna(getattr(r, 'tswing', np.nan)) else round(r.tswing), tc=None if pd.isna(getattr(r, 't_fc', np.nan)) else round(r.t_fc, 1)),
+                        inputs=dict(load_gap=round(r.gL), wind_gap=round(r.gW), load_src=r.load_src if isinstance(r.load_src, str) else None, w_up=None if pd.isna(r.w_up) else round(r.w_up), wind_src=r.wind_src if isinstance(r.wind_src, str) else None, wind_fc=None if pd.isna(r.wind_fc) else round(r.wind_fc), pub_sp=round(r.pub_sp), vs=round(r.vs, 1), w3=round(r.w3), g3=round(r.g3), ny=None if pd.isna(r.ny_pull) else round(r.ny_pull, 1), xs=None if pd.isna(getattr(r, 'xshort', np.nan)) else round(r.xshort), ts=None if pd.isna(getattr(r, 'tswing', np.nan)) else round(r.tswing), tc=None if pd.isna(getattr(r, 't_fc', np.nan)) else round(r.t_fc, 1), eg=None if pd.isna(r.gas_hat) or pd.isna(r.gas_av) or not r.gas_av else round(float(r.gas_hat / r.gas_av * 100), 1), cushion=None if pd.isna(getattr(r, 'cushion', np.nan)) else round(float(r.cushion), 1), cushion5=None if pd.isna(getattr(r, 'cushion5', np.nan)) else round(float(r.cushion5), 1), xbrake=bool(getattr(r, 'xbrake', False) == True), xcold=bool(getattr(r, 'xcold', False) == True), x_dny=None if pd.isna(getattr(r, 'x_dny', np.nan)) else round(float(r.x_dny), 1), x_dev=None if pd.isna(getattr(r, 'x_dev', np.nan)) else round(float(r.x_dev))),
                         da_fc=round(r.p_da, 1), rd=None if pd.isna(r.rd) else round(r.rd, 1)))
     return out, len(tr), missing
 
@@ -140,7 +157,9 @@ def build(D, bundle=None):
                 t = e[e.date == D][['date', 'he', 'p_da', 'exp_exp', 'wind_fc', 'dem_fc']].rename(columns={'p_da': 'da_fc'})
                 EL.update(D, t)
             except Exception as ex: print('export model skipped:', ex)
-        e = prep(e, ieso_bias(e)); rows, n, miss = read(e, D)
+        e = prep(e, ieso_bias(e))
+        if z != 'EAST': e['cushion'] = np.nan; e['cushion5'] = np.nan; e['xbrake'] = np.nan; e['xcold'] = np.nan          # Dec 21 2026: cushion rules tested on East only
+        rows, n, miss = read(e, D)
         res['hubs'][z] = dict(rows=rows, train_hours=n, missing=miss)
     return res
 
@@ -177,7 +196,19 @@ def annotate(x):
     # 378 such hours won only 38% of the time but averaged +$6.2/MWh (+$34.9k at 15 MW): 7 days won $5k+ (+$66.8k), 3 lost $5k+ (-$19.4k).
     # Half-sizing them cost $17.5k and did not change the worst days (those came from shorts on spike days), so this is a label, not a size cut.
     spike = bool(side > 0 and t in ('A', 'B') and 16 <= int(x.get('he', 0)) <= 21)
-    x.update(card=sc, card_pts=pts, thin=thin, tier=t, side=side, action=act, soft=soft, spike=spike)
+    cu, c5 = i.get('cushion'), i.get('cushion5')
+    c2b = bool(CUSHION_C2B and t == 'C' and x['read'] < 0 and cu is not None and cu >= CUSHION_MIN and c5 is not None and c5 >= 15 and not i.get('xbrake') and i.get('x_dev') is not None and i.get('x_dny') is not None)   # fail-safe: no overwrite if the same-day check can't be made   # Dec 21 2026: + 5-day check + step-change brake
+    if c2b: t, side, act = 'B', -1, f'Half-size short: card against a negative read, but exports are absorbing surprises ({cu:.0f} MW per 100 over 14 days, {c5:.0f} over 5)'
+    # Dec 21 2026 (East; research/read_v6): conflict hours with a POSITIVE read become half-size longs when exports are firming (step-change
+    # brake) or a cold snap is forecast. Sep 2025-Dec 2026 +$960/MW at half size, 108 h, 55% won, 9 months better / 4 worse, worst day -$110;
+    # conflict hours with a positive read WITHOUT that trigger lost -$4,274.
+    c2l = bool(CUSHION_C2B and t == 'C' and x['read'] > 0 and (i.get('xbrake') or i.get('xcold')))
+    if c2l: t, side, act = 'B', 1, 'Half-size long: card against a positive read, but ' + ('exports are firming (step-change brake)' if i.get('xbrake') else 'a cold snap is forecast')
+    # Label only: A longs while exports are absorbing surprises and the spike screen is off have been weak (98 h, -$154/MW, 34% won).
+    scr = bool((i.get('eg') or 0) >= 70 and (i.get('w3') if i.get('w3') is not None else 1) <= 0 and (i.get('load_gap') if i.get('load_gap') is not None else -1) >= 0)
+    act_on = bool(cu is not None and cu >= CUSHION_MIN and c5 is not None and c5 >= 15 and not i.get('xbrake') and i.get('x_dev') is not None and i.get('x_dny') is not None)
+    lowodds = bool(t == 'A' and side > 0 and act_on and not scr)
+    x.update(card=sc, card_pts=pts, thin=thin, tier=t, side=side, action=act, soft=soft, spike=spike, c2b=c2b, c2l=c2l, lowodds=lowodds, screen=scr)
     return x
 
 def seed_log():

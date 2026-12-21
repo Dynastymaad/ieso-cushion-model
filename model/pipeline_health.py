@@ -81,6 +81,21 @@ def build(D=None):
     cov('Tomorrow: Tesla load', lambda: _lf('lf_tesla'), 'load gap fallback, stars')
     cov('Tomorrow: Meteologica wind (lands ~07:18 MT)', _wf, 'wind gap (card + physics read): run morning.py --wind if missing')
     cov('Tomorrow: NYISO DAM (posted ~07:35 MT)', _ny, 'NY pull (physics read): run morning.py --wind after 07:40 MT if missing')
+    # Dec 21 2026: today's exports (HE1-8) and Quebec (HE1-6) from IESO's current-day intertie report, written by model/qc_today.py
+    today = (pd.Timestamp(D) - pd.Timedelta(days=1)).date().isoformat()
+    def _x8():
+        t = pd.read_csv(C.DATA / 'exports_today.csv'); return int(((t.date == today) & t.he.between(1, 8)).sum()), None
+    def _q6():
+        q = pd.read_csv(C.DATA / 'qc_ovn.csv'); ok = q[(q.date == today) & (q.src == 'today')]; return (24 if len(ok) else 0), (f"{float(ok.qc_ovn_mw.iloc[0]):.0f} MW" if len(ok) else None)
+    def x8row():
+        try: n, _ = _x8()
+        except Exception: n = 0
+        rows.append(dict(label='Today: exports HE1-8 (IESO current-day, lands :32 each hour)', newest=f'{n}/8 h', need='8/8 h', age=None, ok=bool(n >= 8),
+                         feeds='step-change brake: without it no card overrides (fail-safe). Re-run after 08:32 ET', critical=True))
+    x8row()
+    try: n, v = _q6()
+    except Exception: n, v = 0, None
+    rows.append(dict(label='Today: Quebec exports HE1-6 (read input)', newest=v or 'missing', need='today', age=None, ok=bool(n), feeds='Quebec piece of the read (counted as typical if missing). Re-run after 07:32 ET', critical=True))
     out = dict(date=D, checked=time.strftime('%Y-%m-%d %H:%M'), rows=rows, stale=[r['label'] for r in rows if not r['ok']],
                stale_critical=[r['label'] for r in rows if not r['ok'] and r['critical']])
     (C.DATA / 'pipeline_health.json').write_text(json.dumps(out, indent=1))
