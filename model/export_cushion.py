@@ -46,6 +46,16 @@ def signals(e):
     day = x.groupby('date').agg(ny=('ny_pull', 'mean'), tfc=('t_fc', 'mean'))
     m8 = x[x.he.between(1, 8)].groupby('date').xdev.agg(['mean', 'count']); day = day.join(m8['mean'].where(m8['count'] == 8).rename('xm'))   # all 8 hours or nothing
     day.index = pd.to_datetime(day.index); day = day.asfreq('D')
+    # Dec 21 2026 fix: the live frame has no rows for the bidding day itself (D-1), so its HE1-8 exports-vs-plan was never computed live.
+    # Fill any date without it the way the frame builds its export plan: 14-day same-hour median of actual net flow through that date - 2.
+    try:
+        ia = pd.read_csv(C.DATA / 'intertie_actual.csv', usecols=['date', 'he', 'tot_flow']); fl = _flows(e)
+        for d in day.index[day.xm.isna()][-3:]:
+            ds = d.strftime('%Y-%m-%d'); lo = (d - pd.Timedelta(days=16)).strftime('%Y-%m-%d'); c2 = (d - pd.Timedelta(days=2)).strftime('%Y-%m-%d')
+            plan = ia[(ia.date <= c2) & (ia.date > lo)].groupby('he').tot_flow.median()
+            t = fl[(fl.date == ds) & fl.he.between(1, 8)].set_index('he').total_exp
+            if len(t) == 8 and plan.reindex(t.index).notna().all(): day.loc[d, 'xm'] = float((t - plan.reindex(t.index)).mean())
+    except Exception as ex: print('exports-vs-plan fill skipped:', ex)
     wk = lambda s: s.shift(2).rolling(7, min_periods=3).mean()
     out = pd.DataFrame(index=day.index); out['d_ny'] = day.ny - wk(day.ny); out['xdev_y'] = day.xm.shift(1); out['d_t'] = day.tfc - wk(day.tfc)
     def cush(D, n, mh):
