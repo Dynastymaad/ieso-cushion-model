@@ -1,5 +1,5 @@
 ladder,days,mwh_cleared,buy_mwh,sell_mwh,usd_per_mwh,usd_per_day,ci90_day,total,days_up,worst_day
-every hour at score 1,541,286120,286120,0,3.58,1895,+737..+3051,1025305,46,-94752
+every hour at score 1,541,286190,286190,0,3.58,1894,+737..+3048,1024396,46,-94752
 every hour at score 2,541,161480,86415,75065,6.16,1839,+881..+2763,995019,63,-90041
 every hour at score 3,541,176910,15735,161175,4.75,1553,+428..+2602,839912,65,-99108
 every hour at score 4,541,240310,1975,238335,2.95,1310,-13..+2528,708807,64,-101811
